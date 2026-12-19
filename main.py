@@ -348,9 +348,11 @@ def api_issue_credential(req: IssueCredentialRequest) -> dict[str, Any]:
         if r["proven_level"] > 0
     ]
 
-    open_lvl = session["open_result"]["score_0_to_4"] if (session and session.get("open_result")) else None
+    open_res = session.get("open_result") if session else None
+    open_lvl = open_res["score_0_to_4"] if open_res else None
+    # Strictly use the actual Part B open-ended assessment language; never fall back to learner home_language.
+    assessment_lang = open_res["detected_language"] if open_res else None
     anti_cheat = evaluate_anti_cheat_summary(session)["status"] if session else "VERIFIED"
-    lang = session["language"] if session else learner["preferred_language"]
 
     cred = issue_credential(
         learner_id=req.learner_id,
@@ -359,7 +361,7 @@ def api_issue_credential(req: IssueCredentialRequest) -> dict[str, Any]:
         proven_skills=proven_skills,
         open_answer_level=open_lvl,
         anti_cheat_status=anti_cheat,
-        preferred_language=lang,
+        assessment_language=assessment_lang,
     )
     return {"credential": cred}
 

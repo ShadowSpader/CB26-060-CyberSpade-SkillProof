@@ -44,6 +44,22 @@ def _compute_signature(payload: dict[str, Any]) -> tuple[str, str]:
     return digest, mode
 
 
+_ALLOWED_ASSESSMENT_LANGUAGES: dict[str, str] = {
+    "en": "English",
+    "english": "English",
+    "hi": "Hindi",
+    "hindi": "Hindi",
+    "kn": "Kannada",
+    "kannada": "Kannada",
+}
+
+
+def _normalize_assessment_language(raw_lang: str | None) -> str:
+    """Only allow English, Hindi, or Kannada actually used in Part B; else Not Assessed."""
+    key = str(raw_lang or "").strip().lower()
+    return _ALLOWED_ASSESSMENT_LANGUAGES.get(key, "Not Assessed")
+
+
 def issue_credential(
     learner_id: str,
     target_role_id: str,
@@ -51,10 +67,12 @@ def issue_credential(
     proven_skills: list[dict[str, Any]],
     open_answer_level: int | None = None,
     anti_cheat_status: str = "VERIFIED",
-    preferred_language: str | None = None,
+    assessment_language: str | None = None,
+    preferred_language: str | None = None,  # Deprecated kwarg: ignored so home_language never leaks.
 ) -> dict[str, Any]:
     """Issue a blinded HMAC-SHA256 signed JSON credential."""
-    # Construct strict allow-list payload — demographic/college/marks fields are NEVER included.
+    # Construct strict allow-list payload — demographic/college/marks/home_language are NEVER included.
+    _ = preferred_language
     clean_skills = [
         {
             "skill_id": str(s["skill_id"]),
@@ -79,7 +97,7 @@ def issue_credential(
         "learner_id": learner_id,
         "target_role_id": target_role_id,
         "target_role_title": target_role_title,
-        "assessment_language": preferred_language or "en",
+        "assessment_language": _normalize_assessment_language(assessment_language),
         "open_answer_level": open_answer_level,
         "anti_cheat_status": anti_cheat_status,
         "blind_fields_omitted": list(_BLIND_OMITTED_FIELDS),

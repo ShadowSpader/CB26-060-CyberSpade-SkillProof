@@ -262,35 +262,55 @@
       wrap.innerHTML = `<p class="small muted">Select a candidate card to view skill growth.</p>`;
       return;
     }
-    const pts = candidate.growth_series;
+    // Keep only chronological observations on the growth line; render Role Target as a flat reference line.
+    const rawPts = candidate.growth_series;
+    const timelinePts = rawPts.filter((p) => p.stage !== "Role Target");
+    const targetPt = rawPts.find((p) => p.stage === "Role Target") || null;
 
     if (state.lowData) {
       destroyChart("growth");
-      wrap.innerHTML = `<div class="low-data-text-chart">${pts
+      const targetNote = targetPt
+        ? `<div class="xs subtle">Reference — <strong>Role Target:</strong> L${targetPt.level} (flat benchmark)</div>`
+        : "";
+      wrap.innerHTML = `<div class="low-data-text-chart">${timelinePts
         .map((p) => `<div><strong>${esc(p.stage)}</strong> · Level L${p.level} (θ=${p.theta})<div class="bar-track mt-1"><div class="bar-fill" style="width:${(p.level / 4) * 100}%"></div></div></div>`)
-        .join("")}</div>`;
+        .join("")}${targetNote}</div>`;
       return;
     }
 
     if (hasChartJs()) {
       destroyChart("growth");
       const canvas = ensureCanvas("growthChartWrap", "growthCanvas");
+      const datasets = [
+        {
+          label: "Skill Level (0–4)",
+          data: timelinePts.map((p) => p.level),
+          borderColor: "#0d9488",
+          backgroundColor: "rgba(13, 148, 136, 0.16)",
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 5,
+          pointBackgroundColor: "#0d9488",
+        },
+      ];
+      if (targetPt) {
+        datasets.push({
+          label: `Role Target (L${targetPt.level})`,
+          data: timelinePts.map(() => targetPt.level),
+          borderColor: "#0f172a",
+          borderDash: [6, 5],
+          borderWidth: 1.8,
+          fill: false,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+        });
+      }
       state.charts.growth = new window.Chart(canvas.getContext("2d"), {
         type: "line",
         data: {
-          labels: pts.map((p) => p.stage),
-          datasets: [
-            {
-              label: "Skill Level (0–4)",
-              data: pts.map((p) => p.level),
-              borderColor: "#0d9488",
-              backgroundColor: "rgba(13, 148, 136, 0.16)",
-              fill: true,
-              tension: 0.35,
-              borderWidth: 2.5,
-              pointRadius: 5,
-            },
-          ],
+          labels: timelinePts.map((p) => p.stage),
+          datasets,
         },
         options: {
           responsive: true,
@@ -305,14 +325,19 @@
     // Offline SVG fallback
     destroyChart("growth");
     const W = 400, H = 190, padL = 34, padR = 20, padT = 16, padB = 34;
-    const xStep = pts.length > 1 ? (W - padL - padR) / (pts.length - 1) : 0;
-    const mx = (i) => padL + i * xStep;
+    const xStep = timelinePts.length > 1 ? (W - padL - padR) / (timelinePts.length - 1) : 0;
+    const mx = (i) => padL + (timelinePts.length > 1 ? i * xStep : (W - padL - padR) / 2);
     const my = (v) => padT + ((4 - v) / 4) * (H - padT - padB);
-    const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${mx(i)},${my(p.level)}`).join(" ");
+    const d = timelinePts.map((p, i) => `${i === 0 ? "M" : "L"}${mx(i)},${my(p.level)}`).join(" ");
+    const targetLine = targetPt
+      ? `<line x1="${padL}" y1="${my(targetPt.level)}" x2="${W - padR}" y2="${my(targetPt.level)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="6 4"/>
+         <text x="${W - padR}" y="${my(targetPt.level) - 5}" text-anchor="end" font-size="9" fill="#0f172a" font-weight="600">Role Target L${targetPt.level}</text>`
+      : "";
     wrap.innerHTML = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}">
       ${[0, 1, 2, 3, 4].map((g) => `<line x1="${padL}" y1="${my(g)}" x2="${W - padR}" y2="${my(g)}" stroke="#e2e8f0"/><text x="${padL - 8}" y="${my(g) + 4}" text-anchor="end" font-size="10" fill="#64748b">L${g}</text>`).join("")}
+      ${targetLine}
       <path d="${d}" fill="none" stroke="#0d9488" stroke-width="2.6"/>
-      ${pts.map((p, i) => `<circle cx="${mx(i)}" cy="${my(p.level)}" r="4.5" fill="#0f172a"/><text x="${mx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#475569">${esc(p.stage)}</text>`).join("")}
+      ${timelinePts.map((p, i) => `<circle cx="${mx(i)}" cy="${my(p.level)}" r="4.5" fill="#0d9488" stroke="#fff" stroke-width="1.4"/><text x="${mx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#475569">${esc(p.stage)}</text>`).join("")}
     </svg>`;
   }
 
@@ -807,6 +832,7 @@
       $("badgeSigPrefix").textContent = `SHA256: ${cred.signature.slice(0, 14)}…`;
 
       $("verifierCard").classList.remove("tamper-shake");
+      $("credentialBadgePreview").classList.remove("tamper-shake", "badge-tampered");
       showToast("Signed blind credential issued!");
       await verifyCurrentInput();
     } catch (e) {
@@ -824,8 +850,10 @@
       const pill = $("verifyStatusPill");
       const box = $("verifyResultBox");
       const card = $("verifierCard");
+      const badge = $("credentialBadgePreview");
       box.classList.remove("hidden");
       card.classList.remove("tamper-shake");
+      badge.classList.remove("tamper-shake", "badge-tampered");
 
       if (res.status === "VALID") {
         pill.className = "pill pill-emerald";
@@ -840,8 +868,13 @@
       } else if (res.status === "TAMPERED") {
         pill.className = "pill pill-crimson";
         pill.textContent = "TAMPERED";
-        void card.offsetWidth; // Reflow to re-trigger shake animation
-        card.classList.add("tamper-shake");
+        badge.classList.add("badge-tampered");
+        if (!state.lowData) {
+          void card.offsetWidth; // Reflow to re-trigger 3D shake animation
+          void badge.offsetWidth;
+          card.classList.add("tamper-shake");
+          badge.classList.add("tamper-shake");
+        }
         box.innerHTML = `<div class="banner banner-crimson">
           <div>
             <strong>✕ ${esc(res.message)}</strong>
@@ -964,6 +997,8 @@
   }
 
   function renderCandidateCards() {
+    const maxObserved = Math.max(10, ...state.candidates.map((c) => Number(c.match_score) || 0));
+    const scoreDenom = maxObserved <= 10 ? 10 : Math.ceil(maxObserved);
     $("candidateList").innerHTML = state.candidates
       .map(
         (c) => `<div class="candidate-card ${c.learner_id === state.selectedCandidateId ? "selected" : ""}" data-lid="${esc(c.learner_id)}">
@@ -973,7 +1008,7 @@
               <div class="xs subtle">${esc(c.target_role_title)} · ${esc(c.preferred_language)} · ${c.weekly_hours_available}h/wk</div>
             </div>
             <div class="btn-row">
-              <span class="pill pill-teal">Score ${c.match_score}</span>
+              <span class="pill pill-teal">${Number(c.match_score).toFixed(1)} / ${scoreDenom}</span>
               ${c.has_live_session ? '<span class="pill pill-emerald">Live Verified</span>' : ""}
             </div>
           </div>
