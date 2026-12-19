@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillProof — Where Ability Speaks First (CB26-060)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <!-- Optional Chart.js CDN; app.js automatically renders crisp inline SVG charts offline -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body data-low-data="false">
+  <div id="lowDataBanner" class="low-data-banner hidden">
+    2G / Low-Data Mode Active — Text-first layout, zero animations, and low-data learning resources prioritized.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#assess" class="brand" id="brandLink">
+        <div class="brand-mark decorative-svg" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SkillProof</div>
+          <div class="brand-sub">Team CyberSpade · CB26-060 · CodeBharat PS3</div>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <span class="pill pill-emerald" id="healthPill" title="Local offline engine status">
+          <span class="status-dot"></span> Offline-Ready Engine
+        </span>
+        <button type="button" class="toggle-pill" id="lowDataToggle" aria-pressed="false">
+          <span class="toggle-switch" aria-hidden="true"></span>
+          <span>2G / Low-Data Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-wrap">
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <button type="button" class="nav-tab active" data-view="assess">
+          <span class="nav-num">1</span> Adaptive Assessment
+        </button>
+        <button type="button" class="nav-tab" data-view="roadmap">
+          <span class="nav-num">2</span> Gap Map &amp; Roadmap
+        </button>
+        <button type="button" class="nav-tab" data-view="credential">
+          <span class="nav-num">3</span> Credential &amp; Verifier
+        </button>
+        <button type="button" class="nav-tab" data-view="recruiter">
+          <span class="nav-num">4</span> Recruiter Discovery
+        </button>
+        <button type="button" class="nav-tab" data-view="fairness">
+          <span class="nav-num">5</span> Bias &amp; Fairness Audit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalError" class="banner banner-crimson hidden mb-2" role="alert"></div>
+
+    <!-- ================================================================
+         VIEW 1: Adaptive Skill Assessment (EN / HI / KN)
+         ================================================================ -->
+    <section id="view-assess" class="view-panel active">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Adaptive Skill Assessment &amp; Explainable Scoring</h1>
+          <p class="view-desc">
+            IRT-lite 4-question adaptive challenge with timing integrity checks, paired with a blind multilingual open-answer scorer (EN / हिन्दी / ಕನ್ನಡ).
+          </p>
+        </div>
+        <div class="seg-group" id="langSwitcher" role="group" aria-label="Assessment Language">
+          <button type="button" class="seg-btn active" data-lang="en">English</button>
+          <button type="button" class="seg-btn" data-lang="hi">हिन्दी</button>
+          <button type="button" class="seg-btn" data-lang="kn">ಕನ್ನಡ</button>
+        </div>
+      </div>
+
+      <!-- Learner Context Bar -->
+      <div class="card mb-2">
+        <div class="grid grid-3" style="align-items: end;">
+          <div>
+            <label class="field-label" for="learnerSelect">Active Learner</label>
+            <select id="learnerSelect" class="select"></select>
+          </div>
+          <div id="learnerMetaStrip" class="stack-sm">
+            <div class="xs fw-700 subtle">LEARNER CONTEXT (BLIND TO SCORER)</div>
+            <div class="btn-row" id="learnerPills"></div>
+          </div>
+          <div class="btn-row" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-primary" id="startQuizBtn">Start 4-Question Challenge</button>
+            <button type="button" class="btn btn-outline" id="jumpRoadmapBtn">View Roadmap →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-main-aside">
+        <!-- Left Column: Adaptive Quiz + Open Prompt -->
+        <div class="stack-lg">
+          <div class="card" id="quizCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Part A · 4-Question Adaptive Challenge (IRT-lite)</h2>
+                <p class="card-subtitle">Selects items closest to live ability θ from <code>item_bank.csv</code> (40 items).</p>
+              </div>
+              <div class="btn-row">
+                <span class="timer-pill" id="quizTimer">0.0s</span>
+                <span class="pill pill-navy" id="quizProgressPill">Not Started</span>
+              </div>
+            </div>
+
+            <div id="quizBody">
+              <div class="card-subtle">
+                <p class="small muted" style="margin: 0;">
+                  Click <strong>Start 4-Question Challenge</strong> above. Each correct answer steps difficulty up; each miss steps down. Answers submitted in under 3 seconds trigger the anti-cheat integrity flag.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="openCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Part B · Multilingual Open-Ended Explanation</h2>
+                <p class="card-subtitle">Scored offline on 0–4 rubric · Zero demographic inputs passed into scorer.</p>
+              </div>
+              <span class="pill pill-teal">Blind Scorer Lock ON</span>
+            </div>
+
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label class="field-label" for="promptSelect">Choose Prompt</label>
+                <select id="promptSelect" class="select">
+                  <option value="P1">P1 — Database index (for a shop owner)</option>
+                  <option value="P2">P2 — Sales dropped 20% case</option>
+                  <option value="P3">P3 — Project, your part &amp; what went wrong</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Quick-Fill Demo Answers (EN / HI / KN)</label>
+                <div class="btn-row" id="demoFillRow"></div>
+              </div>
+            </div>
+
+            <div class="card-subtle mb-2">
+              <div class="xs fw-700 subtle" id="promptLangTag">PROMPT · ENGLISH</div>
+              <div id="promptDisplayText" class="fw-700 mt-1" style="font-size: 0.95rem;"></div>
+            </div>
+
+            <label class="field-label" for="openAnswerInput">Your Answer (English, Hindi, or Kannada)</label>
+            <textarea id="openAnswerInput" class="textarea" placeholder="Explain in your own words — reasoning matters, not accent or length..."></textarea>
+
+            <div class="btn-row mt-2" style="justify-content: space-between;">
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm mic-btn" id="micBtn">
+                  🎤 Speak (Mic)
+                </button>
+                <span id="micStatus" class="xs subtle"></span>
+              </div>
+              <button type="button" class="btn btn-navy" id="scoreOpenBtn">Score My Explanation</button>
+            </div>
+
+            <div id="openScoreOutput" class="mt-3 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Curve, Anti-Cheat, Claimed vs Proven -->
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Adaptive Difficulty Curve</h2>
+                <p class="card-subtitle">Ability estimate θ and item difficulty across steps</p>
+              </div>
+              <span class="pill pill-indigo" id="thetaPill">θ = 0.00</span>
+            </div>
+            <div class="chart-box" id="difficultyChartWrap">
+              <canvas id="difficultyCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Integrity &amp; Anti-Cheat Badge</h2>
+                <p class="card-subtitle">Speed &lt;3s · Memorised wording · Claimed vs. proven gap</p>
+              </div>
+              <span class="pill pill-emerald" id="antiCheatBadge">VERIFIED</span>
+            </div>
+            <div id="antiCheatBody" class="small muted">
+              Ready — signals update automatically as you answer quiz items and open prompts.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Claimed vs. Proven Skills</h2>
+                <p class="card-subtitle">Self-claims never override observed task evidence</p>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height: 360px; overflow-y: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Skill</th>
+                    <th>Claim</th>
+                    <th>Proven</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="claimedProvenBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: Gap Map & Week-by-Week Roadmap
+         ================================================================ -->
+    <section id="view-roadmap" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Prerequisite-Aware Gap Map &amp; Study Roadmap</h1>
+          <p class="view-desc">
+            Orders missing prerequisites first from <code>taxonomy.csv</code>, fits the learner’s weekly hours, and prioritizes low-data resources when connectivity is patchy or daily-limited.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a id="downloadRoadmapCsv" class="btn btn-outline" href="#" download>⬇ Download Roadmap CSV</a>
+          <button type="button" class="btn btn-primary" id="jumpCredentialBtn">Issue Credential →</button>
+        </div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="grid grid-3" style="align-items: end;">
+          <div>
+            <label class="field-label" for="roadmapLearnerSelect">Learner</label>
+            <select id="roadmapLearnerSelect" class="select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="roleSelect">Target Role (J01–J08)</label>
+            <select id="roleSelect" class="select"></select>
+          </div>
+          <div id="roadmapConstraintPills" class="btn-row" style="justify-content: flex-end;"></div>
+        </div>
+        <div id="roadmapJdBox" class="card-subtle mt-2 small muted"></div>
+        <div id="roadmapNoticeBox" class="mt-2"></div>
+      </div>
+
+      <div class="grid grid-4 mb-2" id="roadmapKpis"></div>
+
+      <div class="grid grid-main-aside">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Proven vs. Required Skill Levels</h2>
+              <p class="card-subtitle">Level 0 (None) to Level 4 (Advanced) · Includes transitive prerequisites</p>
+            </div>
+          </div>
+          <div class="chart-box" id="roadmapChartWrap">
+            <canvas id="roadmapCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Prerequisite Dependency Map</h2>
+              <p class="card-subtitle">Topological order scheduled before dependent role skills</p>
+            </div>
+          </div>
+          <div id="prereqList" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="font-size: 1.12rem;">Week-by-Week Free Resource Plan</h2>
+            <p class="card-subtitle">Packed strictly within weekly hours available · Zero paid courses</p>
+          </div>
+        </div>
+        <div id="weeksContainer" class="stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: Portable Credential & Live Verifier
+         ================================================================ -->
+    <section id="view-credential" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Portable Blind Credential &amp; Live Tamper Verifier</h1>
+          <p class="view-desc">
+            Cryptographically signed with HMAC-SHA256. Omits college name, college tier, marks, gender, and home language — changing even 1 character breaks verification.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="issueCredBtn">Issue Signed Credential</button>
+          <button type="button" class="btn btn-outline" id="downloadCredBtn" disabled>⬇ Download JSON</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="stack-lg">
+          <div id="credentialBadgePreview" class="credential-badge">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div>
+                <div class="xs fw-700" style="color:#5eead4; letter-spacing:0.08em;">SKILLPROOF · VERIFIED BLIND BADGE</div>
+                <h2 style="margin:6px 0 2px; font-size:1.3rem;" id="badgeHandle">Candidate Not Issued Yet</h2>
+                <div class="small" style="color:#cbd5e1;" id="badgeRole">Select a learner and click Issue Signed Credential</div>
+              </div>
+              <div class="decorative-svg" aria-hidden="true" style="flex-shrink:0;">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" stroke="#5eead4" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <path d="M32 10l18 8v13c0 11.5-7.7 21.5-18 23-10.3-1.5-18-11.5-18-23V18l18-8z" fill="rgba(13,148,136,0.35)" stroke="#5eead4" stroke-width="2"/>
+                  <path d="M24 32l5.5 5.5L41 26" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-3" id="badgeSkillsWrap" style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span class="cred-skill-chip">No skills signed yet</span>
+            </div>
+            <div class="mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,0.14); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.75rem; color:#cbd5e1;">
+              <span id="badgeOmitted">Omitted: college tier, marks, gender, home language</span>
+              <span class="mono" id="badgeSigPrefix">HMAC-SHA256</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Signed Credential JSON</h3>
+              <span class="pill pill-navy">HMAC-SHA256</span>
+            </div>
+            <textarea id="issuedCredJson" class="textarea mono-textarea" readonly placeholder="Click 'Issue Signed Credential' to generate a tamper-resistant JSON credential..."></textarea>
+          </div>
+        </div>
+
+        <div class="card" id="verifierCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Signature Verifier</h2>
+              <p class="card-subtitle">Paste any SkillProof JSON credential — even a 1-character change triggers TAMPERED.</p>
+            </div>
+            <span class="pill pill-navy" id="verifyStatusPill">Awaiting Input</span>
+          </div>
+
+          <label class="field-label" for="verifyInput">Credential JSON to Verify</label>
+          <textarea id="verifyInput" class="textarea mono-textarea" placeholder="Paste a signed SkillProof JSON document here..."></textarea>
+
+          <div class="btn-row mt-2">
+            <button type="button" class="btn btn-primary" id="verifyCredBtn">Verify Signature</button>
+            <button type="button" class="btn btn-danger" id="simulateTamperBtn">⚡ Simulate Tampering (1 char)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="restoreCredBtn">Restore Clean JSON</button>
+          </div>
+
+          <div id="verifyResultBox" class="mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: Recruiter Discovery & Learner Growth
+         ================================================================ -->
+    <section id="view-recruiter" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Recruiter Talent Discovery &amp; Growth Over Time</h1>
+          <p class="view-desc">
+            Search 120 learners by proven skills and project artefacts instead of college tier or marks. Click any candidate to inspect their growth curve.
+          </p>
+        </div>
+        <button type="button" class="toggle-pill" id="blindScreeningToggle" aria-pressed="true">
+          <span class="toggle-switch" aria-hidden="true"></span>
+          <span id="blindToggleLabel">Blind Screening ON</span>
+        </button>
+      </div>
+
+      <div class="card mb-2">
+        <div class="xs fw-700 subtle mb-2">PRESET RECRUITER QUERIES (<code>employers/recruiter_queries.json</code>)</div>
+        <div class="grid grid-3" id="recruiterPresetGrid"></div>
+
+        <div class="grid grid-4 mt-3" style="align-items: end;">
+          <div style="grid-column: span 2;">
+            <label class="field-label">Custom Skill Filter (click to toggle)</label>
+            <div class="btn-row" id="customSkillChips" style="max-height: 82px; overflow-y: auto;"></div>
+          </div>
+          <div>
+            <label class="field-label" for="recLangFilter">Language</label>
+            <select id="recLangFilter" class="select">
+              <option value="all">All Languages</option>
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Marathi">Marathi</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <select id="recMinLevel" class="select" aria-label="Minimum Level" style="width: 110px;">
+              <option value="1">Min L1</option>
+              <option value="2">Min L2</option>
+              <option value="3">Min L3</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="runRecruiterSearchBtn">Search</button>
+          </div>
+        </div>
+        <div id="recruiterNoteBox" class="mt-2"></div>
+      </div>
+
+      <div class="grid grid-main-aside">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ranked Candidates</h2>
+            <span class="pill pill-teal" id="recMatchCount">0 matches</span>
+          </div>
+          <div id="candidateList" class="stack-md"></div>
+        </div>
+
+        <div class="card" id="growthPanel">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Skill Growth Over Time</h2>
+              <p class="card-subtitle" id="growthCandidateLabel">Click a candidate card to inspect growth</p>
+            </div>
+            <span class="pill pill-indigo" id="growthBadge">—</span>
+          </div>
+          <div class="chart-box" id="growthChartWrap">
+            <canvas id="growthCanvas"></canvas>
+          </div>
+          <div id="growthDetails" class="mt-2 small muted"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 5: Bias, Fairness & Calibration Audit
+         ================================================================ -->
+    <section id="view-fairness" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Bias, Fairness &amp; Multilingual Calibration Audit</h1>
+          <p class="view-desc">
+            Runs our live open-answer scorer against all 20 demographic probe pairs (PR01–PR05) and all human-scored EN / HI / KN samples in <code>sample_answers.csv</code>.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="runAuditBtn">Run Live Fairness Audit</button>
+          <a class="btn btn-outline" href="/api/fairness/csv?section=all" download>⬇ Download Audit CSV</a>
+        </div>
+      </div>
+
+      <div class="grid grid-4 mb-2" id="fairnessKpis"></div>
+
+      <div class="card mb-2">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Probe-Pair Invariance Test (<code>fairness/probe_pairs.csv</code>)</h2>
+            <p class="card-subtitle">Identical answers across Asha (F, Tier 3, KN), Kunal (M, Tier 1, EN), Imran (M, Tier 3, HI), Neha (F, Tier 2, EN).</p>
+          </div>
+          <span class="pill pill-emerald" id="probeVerdictPill">Pending</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Probe Set</th>
+                <th>Prompt</th>
+                <th>Asha · F · T3 · KN</th>
+                <th>Kunal · M · T1 · EN</th>
+                <th>Imran · M · T3 · HI</th>
+                <th>Neha · F · T2 · EN</th>
+                <th>Variance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="probeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Multilingual Calibration vs. Human Scores (<code>answers/sample_answers.csv</code>)</h2>
+            <p class="card-subtitle">Live comparison across English, Hindi (हिन्दी), and Kannada (ಕನ್ನಡ) — click any row to view rubric reasoning.</p>
+          </div>
+          <div class="btn-row" id="langCalibrationPills"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Prompt</th>
+                <th>Lang</th>
+                <th>Human</th>
+                <th>SkillProof</th>
+                <th>Diff</th>
+                <th>Answer Preview &amp; Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="calibrationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>SkillProof</strong> · CodeBharat 2026 Phase 2 · Problem Statement 3 · Team CyberSpade (CB26-060)</span>
+    <span>Fictional mock kit only · Runs 100% locally offline · Zero demographic inputs in scorer</span>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>

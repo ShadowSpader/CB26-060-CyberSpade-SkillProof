@@ -1,0 +1,417 @@
+"""SkillProof FastAPI server (CodeBharat 2026 PS3 · Team CyberSpade CB26-060).
+
+Serves the offline-ready 5-view SPA at `/` and REST endpoints under `/api/*`.
+Run locally with:
+    uvicorn main:app --reload
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from credentials import issue_credential, verify_credential
+from engine import (
+    LEVEL_DESCRIPTIONS,
+    LEVEL_LABELS,
+    PROMPT_TRANSLATIONS,
+    build_claimed_vs_proven,
+    build_roadmap,
+    compute_baseline_profile,
+    discover_learners,
+    evaluate_anti_cheat_summary,
+    get_session,
+    load_datasets,
+    record_open_answer_in_session,
+    roadmap_to_csv,
+    start_adaptive_session,
+    submit_adaptive_answer,
+)
+from fairness_audit import audit_to_csv, run_fairness_audit
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+app = FastAPI(
+    title="SkillProof API",
+    description="Blind, multilingual, prerequisite-aware skill verification platform (CodeBharat 2026 PS3).",
+    version="1.0.0",
+)
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+# ---------------------------------------------------------------------------
+# Request models
+# ---------------------------------------------------------------------------
+
+class StartAssessRequest(BaseModel):
+    learner_id: str = Field(..., examples=["L001"])
+    language: str = Field(default="en", examples=["en", "hi", "kn"])
+    total_questions: int = Field(default=4, ge=1, le=8)
+
+
+class NextAssessRequest(BaseModel):
+    session_id: str
+    item_id: str
+    answer: str
+    seconds_taken: float = Field(..., ge=0.0)
+
+
+class OpenAssessRequest(BaseModel):
+    learner_id: str
+    prompt_id: str = Field(default="P1", examples=["P1", "P2", "P3"])
+    answer_text: str
+    language: str | None = Field(default=None, examples=["en", "hi", "kn"])
+    session_id: str | None = None
+
+
+class IssueCredentialRequest(BaseModel):
+    learner_id: str
+    role_id: str | None = None
+    session_id: str | None = None
+
+
+class VerifyCredentialRequest(BaseModel):
+    credential_json: str
+
+
+# ---------------------------------------------------------------------------
+# SPA Root & Health
+# ---------------------------------------------------------------------------
+
+@app.get("/", include_in_schema=False)
+def serve_index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    ds = load_datasets()
+    return {
+        "status": "ok",
+        "app": "SkillProof",
+        "team": "CyberSpade (CB26-060)",
+        "offline_mode": True,
+        "datasets": {
+            "skills": len(ds["taxonomy_list"]),
+            "roles": len(ds["roles_list"]),
+            "learners": len(ds["learners_list"]),
+            "past_attempts": int(len(ds["past_attempts_df"])),
+            "items": len(ds["items_list"]),
+            "prompts": len(ds["prompts_map"]),
+            "sample_answers": len(ds["sample_answers_list"]),
+            "resources": len(ds["resources_list"]),
+            "recruiter_queries": len(ds["queries_list"]),
+            "probe_pairs": len(ds["probe_list"]),
+        },
+    }
+
+
+@app.get("/api/meta")
+def get_meta() -> dict[str, Any]:
+    ds = load_datasets()
+    # Provide real EN / HI / KN demo snippets from sample_answers.csv for quick-fill buttons.
+    demo_answers: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for row in ds["sample_answers_list"]:
+        pid = str(row["prompt_id"])
+        lang = str(row["language"])
+        score = int(row["human_score_0_to_4"])
+        if score in (1, 2, 3, 4):
+            demo_answers.setdefault(pid, {}).setdefault(lang, []).append(
+                {
+                    "answer_id": str(row["answer_id"]),
+                    "human_score": score,
+                    "label": f"{lang.upper()} · L{score} ({row['answer_id']})",
+                    "answer_text": str(row["answer_text"]),
+                }
+            )
+
+    prompts_enriched = []
+    for pid, text_en in ds["prompts_map"].items():
+        prompts_enriched.append(
+            {
+                "prompt_id": pid,
+                "text": PROMPT_TRANSLATIONS.get(pid, {"en": text_en}),
+                "demos": demo_answers.get(pid, {}),
+            }
+        )
+
+    return {
+        "levels": [
+            {"level": lvl, "label": LEVEL_LABELS[lvl], "description": LEVEL_DESCRIPTIONS[lvl]}
+            for lvl in range(5)
+        ],
+        "skills": ds["taxonomy_list"],
+        "roles": ds["roles_list"],
+        "prompts": prompts_enriched,
+        "recruiter_queries": ds["queries_list"],
+        "languages": [
+            {"code": "en", "label": "English", "speech_locale": "en-IN"},
+            {"code": "hi", "label": "हिन्दी (Hindi)", "speech_locale": "hi-IN"},
+            {"code": "kn", "label": "ಕನ್ನಡ (Kannada)", "speech_locale": "kn-IN"},
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Learners
+# ---------------------------------------------------------------------------
+
+@app.get("/api/learners")
+def list_learners(blind: bool = Query(default=False)) -> dict[str, Any]:
+    ds = load_datasets()
+    out: list[dict[str, Any]] = []
+    for l in ds["learners_list"]:
+        lid = l["learner_id"]
+        role = ds["roles_map"].get(l["target_role"], {})
+        item: dict[str, Any] = {
+            "learner_id": lid,
+            "display_label": f"Candidate {lid}" if blind else f"{lid} — {l['first_name']}",
+            "preferred_language": l["preferred_language"],
+            "device": l["device"],
+            "connectivity": l["connectivity"],
+            "weekly_hours_available": l["weekly_hours_available"],
+            "target_role": l["target_role"],
+            "target_role_title": role.get("title", l["target_role"]),
+            "claimed_count": len(l.get("claimed_skills", [])),
+            "artefact_count": len(l.get("artefacts", [])),
+        }
+        if not blind:
+            item["first_name"] = l["first_name"]
+            item["gender"] = l["gender"]
+            item["college_tier"] = l["college_tier"]
+            item["marks_percent"] = l["marks_percent"]
+        out.append(item)
+    return {"count": len(out), "blind": blind, "learners": out}
+
+
+@app.get("/api/learners/{learner_id}")
+def get_learner_detail(learner_id: str, session_id: str | None = None, blind: bool = False) -> dict[str, Any]:
+    ds = load_datasets()
+    learner = ds["learners_map"].get(learner_id)
+    if not learner:
+        raise HTTPException(status_code=404, detail=f"Learner '{learner_id}' not found.")
+    session = get_session(session_id)
+    if session and session["learner_id"] != learner_id:
+        session = None
+    baseline = compute_baseline_profile(learner_id)
+    profile: dict[str, Any] = {
+        "learner_id": learner_id,
+        "display_label": f"Candidate {learner_id}" if blind else f"{learner['first_name']} ({learner_id})",
+        "preferred_language": learner["preferred_language"],
+        "device": learner["device"],
+        "connectivity": learner["connectivity"],
+        "weekly_hours_available": learner["weekly_hours_available"],
+        "target_role": learner["target_role"],
+        "target_role_title": ds["roles_map"][learner["target_role"]]["title"],
+        "claimed_skills": learner.get("claimed_skills", []),
+        "artefacts": learner.get("artefacts", []),
+        "baseline": baseline,
+        "claimed_vs_proven": build_claimed_vs_proven(learner_id, session),
+    }
+    if not blind:
+        profile["first_name"] = learner["first_name"]
+        profile["gender"] = learner["gender"]
+        profile["college_tier"] = learner["college_tier"]
+        profile["marks_percent"] = learner["marks_percent"]
+    return profile
+
+
+# ---------------------------------------------------------------------------
+# View 1: Adaptive Assessment & Open-Answer Scorer
+# ---------------------------------------------------------------------------
+
+@app.post("/api/assess/start")
+def assess_start(req: StartAssessRequest) -> dict[str, Any]:
+    try:
+        return start_adaptive_session(
+            learner_id=req.learner_id,
+            language=req.language,
+            total_questions=req.total_questions,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/assess/next")
+def assess_next(req: NextAssessRequest) -> dict[str, Any]:
+    try:
+        return submit_adaptive_answer(
+            session_id=req.session_id,
+            item_id=req.item_id,
+            answer=req.answer,
+            seconds_taken=req.seconds_taken,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/assess/open")
+def assess_open(req: OpenAssessRequest) -> dict[str, Any]:
+    ds = load_datasets()
+    if req.learner_id not in ds["learners_map"]:
+        raise HTTPException(status_code=404, detail=f"Learner '{req.learner_id}' not found.")
+    if req.prompt_id not in ds["prompts_map"]:
+        raise HTTPException(status_code=400, detail=f"Prompt '{req.prompt_id}' not found. Use P1, P2, or P3.")
+    # Note: strictly forwards ONLY answer_text, prompt_id, language to the scorer inside engine.py.
+    return record_open_answer_in_session(
+        session_id=req.session_id,
+        learner_id=req.learner_id,
+        prompt_id=req.prompt_id,
+        answer_text=req.answer_text,
+        language=req.language,
+    )
+
+
+# ---------------------------------------------------------------------------
+# View 2: Gap Map & Week-by-Week Roadmap
+# ---------------------------------------------------------------------------
+
+@app.get("/api/roadmap")
+def get_roadmap(
+    learner_id: str = Query(...),
+    role_id: str | None = Query(default=None),
+    low_data: bool = Query(default=False),
+    session_id: str | None = Query(default=None),
+) -> dict[str, Any]:
+    try:
+        return build_roadmap(
+            learner_id=learner_id,
+            role_id=role_id,
+            low_data=low_data,
+            session_id=session_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/roadmap/csv")
+def download_roadmap_csv(
+    learner_id: str = Query(...),
+    role_id: str | None = Query(default=None),
+    low_data: bool = Query(default=False),
+    session_id: str | None = Query(default=None),
+) -> Response:
+    try:
+        roadmap = build_roadmap(
+            learner_id=learner_id,
+            role_id=role_id,
+            low_data=low_data,
+            session_id=session_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    csv_text = roadmap_to_csv(roadmap)
+    filename = f"skillproof_roadmap_{learner_id}_{roadmap['role']['role_id']}.csv"
+    return Response(
+        content="\ufeff" + csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+# ---------------------------------------------------------------------------
+# View 3: Portable Credential & Live Verifier
+# ---------------------------------------------------------------------------
+
+@app.post("/api/credential/issue")
+def api_issue_credential(req: IssueCredentialRequest) -> dict[str, Any]:
+    ds = load_datasets()
+    learner = ds["learners_map"].get(req.learner_id)
+    if not learner:
+        raise HTTPException(status_code=404, detail=f"Learner '{req.learner_id}' not found.")
+
+    session = get_session(req.session_id)
+    if session and session["learner_id"] != req.learner_id:
+        session = None
+
+    role_id = req.role_id if req.role_id in ds["roles_map"] else learner["target_role"]
+    role = ds["roles_map"][role_id]
+
+    comparison = build_claimed_vs_proven(req.learner_id, session)
+    proven_skills = [
+        {
+            "skill_id": r["skill_id"],
+            "skill": r["skill"],
+            "level": r["proven_level"],
+            "level_label": r["proven_label"],
+            "evidence_source": r["evidence_source"],
+        }
+        for r in comparison
+        if r["proven_level"] > 0
+    ]
+
+    open_lvl = session["open_result"]["score_0_to_4"] if (session and session.get("open_result")) else None
+    anti_cheat = evaluate_anti_cheat_summary(session)["status"] if session else "VERIFIED"
+    lang = session["language"] if session else learner["preferred_language"]
+
+    cred = issue_credential(
+        learner_id=req.learner_id,
+        target_role_id=role_id,
+        target_role_title=role["title"],
+        proven_skills=proven_skills,
+        open_answer_level=open_lvl,
+        anti_cheat_status=anti_cheat,
+        preferred_language=lang,
+    )
+    return {"credential": cred}
+
+
+@app.post("/api/credential/verify")
+def api_verify_credential(req: VerifyCredentialRequest) -> dict[str, Any]:
+    return verify_credential(req.credential_json)
+
+
+# ---------------------------------------------------------------------------
+# View 4: Recruiter Discovery & Learner Growth
+# ---------------------------------------------------------------------------
+
+@app.get("/api/recruiter/discover")
+def api_recruiter_discover(
+    query_id: str | None = Query(default=None),
+    skills: str | None = Query(default=None, description="Comma-separated skill IDs, e.g. S01,S05"),
+    min_level: int = Query(default=1, ge=0, le=4),
+    language: str | None = Query(default=None),
+    blind: bool = Query(default=True),
+    fresher_only: bool = Query(default=False),
+    limit: int = Query(default=12, ge=1, le=50),
+) -> dict[str, Any]:
+    skill_list = [s.strip().upper() for s in (skills or "").split(",") if s.strip()]
+    lang_clean = language.strip() if (language and language.strip() and language.strip().lower() != "all") else None
+    return discover_learners(
+        query_id=query_id or None,
+        skills=skill_list,
+        min_level=min_level,
+        language=lang_clean,
+        blind=blind,
+        fresher_only=fresher_only,
+        limit=limit,
+    )
+
+
+# ---------------------------------------------------------------------------
+# View 5: Bias, Fairness & Calibration Audit
+# ---------------------------------------------------------------------------
+
+@app.get("/api/fairness/run")
+def api_fairness_run() -> dict[str, Any]:
+    return run_fairness_audit()
+
+
+@app.get("/api/fairness/csv")
+def api_fairness_csv(section: str = Query(default="all", pattern="^(all|probe|calibration)$")) -> Response:
+    audit = run_fairness_audit()
+    csv_text = audit_to_csv(audit, section=section)
+    filename = f"skillproof_fairness_audit_{section}.csv"
+    return Response(
+        content="\ufeff" + csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
