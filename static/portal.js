@@ -1275,19 +1275,12 @@
       }
     };
 
-    // Restore saved session if still valid
+    // Always start on the Login screen on page load so features unlock after sign-in.
     if (pState.token) {
-      try {
-        const me = await api("/api/auth/me");
-        pState.user = me.user;
-        updateHeaderAuth();
-        if (me.user.role === "employer") setMode("employer");
-        else setMode("student");
-        return;
-      } catch (_) {
-        pState.token = null;
-        localStorage.removeItem(TOKEN_KEY);
-      }
+      try { await api("/api/auth/logout", { method: "POST" }); } catch (_) {}
+      pState.token = null;
+      pState.user = null;
+      localStorage.removeItem(TOKEN_KEY);
     }
     updateHeaderAuth();
     openAuth("student", "login");
