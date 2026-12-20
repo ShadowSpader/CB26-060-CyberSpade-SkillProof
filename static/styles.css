@@ -3279,6 +3279,14 @@ body[data-auth="false"] #askAiDrawer {
   display: none !important;
 }
 
+/* Employer role sees only Employer-relevant Trust Lab tabs (Certify, Discover, Fairness) */
+body[data-role="employer"] .nav-tab[data-view="assess"],
+body[data-role="employer"] .nav-tab[data-view="roadmap"],
+body[data-role="employer"] .journey-stepper > .step-arrow:nth-of-type(1),
+body[data-role="employer"] .journey-stepper > .step-arrow:nth-of-type(2) {
+  display: none !important;
+}
+
 /* Crisp Auth Split screen on light SaaS canvas */
 body[data-mode="auth"] .auth-split {
   margin: 4px auto 12px;

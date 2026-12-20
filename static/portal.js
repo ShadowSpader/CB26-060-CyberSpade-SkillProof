@@ -105,7 +105,9 @@
 
   function updateHeaderAuth() {
     const loggedIn = Boolean(pState.user);
+    const role = loggedIn ? pState.user.role : "none";
     document.body.dataset.auth = loggedIn ? "true" : "false";
+    document.body.dataset.role = role;
     $("headerNavActions").classList.toggle("hidden", loggedIn);
     $("headerUserBar").classList.toggle("hidden", !loggedIn);
     const aiFab = $("askAiFab");
@@ -116,9 +118,11 @@
       $("labNavWrap").classList.add("hidden");
     }
     if (loggedIn) {
-      const r = pState.user.role === "employer" ? "EMPLOYER" : "STUDENT";
-      $("headerUserBadge").textContent = `${r} · ${pState.user.full_name}`;
-      $("navDashboardBtn").textContent = pState.user.role === "employer" ? "Employer Portal" : "Student Portal";
+      const isEmp = role === "employer";
+      $("headerUserBadge").textContent = `${isEmp ? "EMPLOYER" : "STUDENT"} · ${pState.user.full_name}`;
+      $("navDashboardBtn").textContent = isEmp ? "Employer Portal" : "Student Portal";
+      if ($("navUserHomeBtn")) $("navUserHomeBtn").classList.toggle("hidden", isEmp);
+      if ($("navUserLabBtn")) $("navUserLabBtn").textContent = isEmp ? "Verify & Fairness" : "5-Module Lab";
     }
   }
 
@@ -979,13 +983,22 @@
     // Header navigation
     $("brandLink").onclick = (e) => {
       e.preventDefault();
-      if (pState.user) setMode("landing");
-      else openAuth(pState.authRole || "student", "login");
+      if (!pState.user) openAuth(pState.authRole || "student", "login");
+      else if (pState.user.role === "employer") setMode("employer");
+      else setMode("landing");
     };
     $("navLandingBtn").onclick = () => setMode("landing");
     $("navLabBtn").onclick = () => setMode("lab");
     if ($("navUserHomeBtn")) $("navUserHomeBtn").onclick = () => setMode("landing");
-    if ($("navUserLabBtn")) $("navUserLabBtn").onclick = () => setMode("lab");
+    if ($("navUserLabBtn")) {
+      $("navUserLabBtn").onclick = () => {
+        const startView = pState.user?.role === "employer" ? "credential" : "assess";
+        setMode("lab");
+        if (window.SkillProofApp && typeof window.SkillProofApp.switchView === "function") {
+          window.SkillProofApp.switchView(startView);
+        }
+      };
+    }
     $("navStudentLoginBtn").onclick = () => openAuth("student", "login");
     $("navEmployerLoginBtn").onclick = () => openAuth("employer", "login");
     $("navDashboardBtn").onclick = () => setMode(pState.user?.role === "employer" ? "employer" : "student");
@@ -1011,6 +1024,7 @@
     // Login form
     $("loginForm").onsubmit = async (e) => {
       e.preventDefault();
+      setAuthMsg("");
       try {
         const res = await api("/api/auth/login", {
           method: "POST",
@@ -1203,15 +1217,7 @@
       b.onclick = () => switchEmployerTab(b.dataset.empTab);
     });
     $("empQuickDiscoverBtn").onclick = () => switchEmployerTab("discover");
-    $("empBlindToggle").onclick = () => {
-      pState.empBlind = !pState.empBlind;
-      $("empBlindToggle").setAttribute("aria-pressed", String(pState.empBlind));
-      $("empBlindLabel").textContent = pState.empBlind ? "Blind Screening ON" : "Blind Screening OFF";
-      if (pState.empTab === "discover") loadEmployerStudents();
-      if (pState.empTab === "shortlist") loadEmployerShortlist();
-      if (pState.empTab === "apps") loadEmployerApps();
-      if (pState.empTab === "overview") loadEmployerOverview();
-    };
+    // Blind screening is permanently enforced across the employer portal.
     $("edSearchBtn").onclick = loadEmployerStudents;
     $("edSearch").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -1295,9 +1301,14 @@
         openAuth(pState.authRole || "student", "login");
         return;
       }
+      let targetView = viewName || (pState.user.role === "employer" ? "credential" : "assess");
+      if (pState.user.role === "employer" && (targetView === "assess" || targetView === "roadmap")) {
+        toast("Assessment & Roadmap views are for student accounts.");
+        targetView = "credential";
+      }
       setMode("lab");
       if (window.SkillProofApp && typeof window.SkillProofApp.switchView === "function") {
-        window.SkillProofApp.switchView(viewName || "assess");
+        window.SkillProofApp.switchView(targetView);
       }
     },
   };

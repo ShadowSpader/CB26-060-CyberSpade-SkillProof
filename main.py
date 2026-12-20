@@ -499,6 +499,8 @@ def api_recruiter_discover(
 ) -> dict[str, Any]:
     skill_list = [s.strip().upper() for s in (skills or "").split(",") if s.strip()]
     lang_clean = language.strip() if (language and language.strip() and language.strip().lower() != "all") else None
+    # Blind screening is always enforced for recruiter discovery (ignores ?blind=false).
+    blind = True
     return discover_learners(
         query_id=query_id or None,
         skills=skill_list,

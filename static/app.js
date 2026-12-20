@@ -346,6 +346,9 @@
   // -------------------------------------------------------------------------
 
   function switchView(viewName) {
+    if (document.body.dataset.role === "employer" && (viewName === "assess" || viewName === "roadmap")) {
+      viewName = "credential";
+    }
     state.activeView = viewName;
     document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
     document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `view-${viewName}`));
@@ -1322,13 +1325,8 @@
       });
     });
 
-    // Wire Blind Screening toggle
-    $("blindScreeningToggle").addEventListener("click", () => {
-      state.blindScreening = !state.blindScreening;
-      $("blindScreeningToggle").setAttribute("aria-pressed", state.blindScreening ? "true" : "false");
-      $("blindToggleLabel").textContent = state.blindScreening ? "Blind Screening ON" : "Blind Screening OFF";
-      runRecruiterSearch();
-    });
+    // Blind screening is permanently enforced in recruiter discovery.
+    state.blindScreening = true;
 
     // Wire View 1/2/3/4/5 actions
     $("startQuizBtn").addEventListener("click", startQuiz);
