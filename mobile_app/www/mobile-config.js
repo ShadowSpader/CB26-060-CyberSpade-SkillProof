@@ -16,6 +16,7 @@
   "use strict";
 
   const STORAGE_KEY = "skillproof_backend_url";
+  const ENGINE_MODE_KEY = "skillproof_engine_mode"; // "local" (default) | "remote"
   const CACHE_SUMMARY_KEY = "skillproof_cached_public_summary";
   const DEFAULT_BACKEND_URL = "http://10.0.2.2:8000";
   const REQUEST_TIMEOUT_MS = 8000;
@@ -46,7 +47,16 @@
     return DEFAULT_BACKEND_URL;
   }
 
+  function loadStoredEngineMode() {
+    try {
+      const m = localStorage.getItem(ENGINE_MODE_KEY);
+      if (m === "remote" || m === "local") return m;
+    } catch (_) {}
+    return "local";
+  }
+
   const mState = {
+    engineMode: loadStoredEngineMode(),
     backendUrl: loadStoredUrl(),
     status: "checking", // "online" | "offline" | "checking"
     lastError: "",
@@ -182,14 +192,26 @@
     if (connPill) {
       connPill.classList.toggle("is-online", mState.status === "online");
       connPill.classList.toggle("is-offline", mState.status === "offline");
-      connPill.title = `Backend: ${mState.backendUrl}`;
+      connPill.title = mState.engineMode === "local" ? "Running 100% locally on this device" : `Backend: ${mState.backendUrl}`;
     }
     if (connPillText) {
-      connPillText.textContent = mState.status === "online" ? "Live" : mState.status === "offline" ? "Offline" : "Connecting";
+      connPillText.textContent = mState.engineMode === "local"
+        ? "Local"
+        : mState.status === "online" ? "Live" : mState.status === "offline" ? "Offline" : "Connecting";
     }
     if (settingsBadge) {
-      settingsBadge.classList.toggle("hidden", mState.status !== "offline");
+      settingsBadge.classList.toggle("hidden", mState.engineMode === "local" || mState.status !== "offline");
     }
+
+    // Sync Engine Mode switcher UI inside Settings sheet
+    const localBtn = document.getElementById("mobileEngineLocalBtn");
+    const remoteBtn = document.getElementById("mobileEngineRemoteBtn");
+    const localPanel = document.getElementById("mobileLocalEnginePanel");
+    const remotePanel = document.getElementById("mobileRemoteEnginePanel");
+    if (localBtn) localBtn.classList.toggle("active", mState.engineMode === "local");
+    if (remoteBtn) remoteBtn.classList.toggle("active", mState.engineMode === "remote");
+    if (localPanel) localPanel.classList.toggle("hidden", mState.engineMode !== "local");
+    if (remotePanel) remotePanel.classList.toggle("hidden", mState.engineMode !== "remote");
 
     if (healthPill) {
       if (mState.status === "offline") {
@@ -208,7 +230,7 @@
     }
 
     if (banner) {
-      const show = mState.status === "offline" && !mState.bannerDismissed;
+      const show = mState.engineMode === "remote" && mState.status === "offline" && !mState.bannerDismissed;
       banner.classList.toggle("hidden", !show);
       banner.classList.toggle("is-checking", mState.status === "checking");
     }
@@ -283,6 +305,18 @@
       return nativeFetch(input, init);
     }
 
+    // Standalone On-Device Mode: handle all /api/* locally with zero laptop or internet!
+    if (mState.engineMode === "local" && window.SkillProofLocalEngine) {
+      const res = await window.SkillProofLocalEngine.handleRequest(rawApiPath, init);
+      if (res.ok && rawApiPath.startsWith("/api/health")) {
+        try { mState.lastHealth = await res.clone().json(); } catch (_) {}
+      }
+      if (mState.status !== "online") {
+        setStatus("online");
+      }
+      return res;
+    }
+
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setStatus("offline", "Device is offline");
       throw new Error(`Offline: cannot reach ${mState.backendUrl}`);
@@ -329,6 +363,17 @@
   }
 
   async function checkHealth(overrideUrl) {
+    if (mState.engineMode === "local" && overrideUrl === undefined && window.SkillProofLocalEngine) {
+      try {
+        const res = await window.SkillProofLocalEngine.handleRequest("/api/health", { method: "GET" });
+        const data = await res.json();
+        mState.lastHealth = data;
+        setStatus("online");
+        return { ok: true, data };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    }
     let targetBase = mState.backendUrl;
     if (overrideUrl !== undefined) {
       targetBase = normalizeBackendUrl(overrideUrl);
@@ -424,7 +469,9 @@
     const subEl = document.getElementById("mobileAppBarSub");
     if (subEl) {
       const labels = {
-        landing: mState.status === "online" ? `Connected · ${shortHost(mState.backendUrl)}` : "Verified Ability · CB26-060",
+        landing: mState.engineMode === "local"
+          ? "On-Device Mode · No Laptop Needed"
+          : mState.status === "online" ? `Connected · ${shortHost(mState.backendUrl)}` : "Verified Ability · CB26-060",
         lab: "5-Module Verification Lab",
         auth: "Sign In / Register",
         student: "Student Portal",
@@ -749,8 +796,36 @@
     const dismissBtn = document.getElementById("mobileOfflineDismissBtn");
     const reloadBtn = document.getElementById("mobileReloadAppBtn");
     const clearCacheBtn = document.getElementById("mobileClearCacheBtn");
+    const resetLocalDbBtn = document.getElementById("mobileResetLocalDbBtn");
+    const engineLocalBtn = document.getElementById("mobileEngineLocalBtn");
+    const engineRemoteBtn = document.getElementById("mobileEngineRemoteBtn");
     const sheetDashBtn = document.getElementById("mobileSheetOpenPortalBtn");
     const sheetLogoutBtn = document.getElementById("mobileSheetLogoutBtn");
+
+    if (engineLocalBtn) {
+      engineLocalBtn.addEventListener("click", () => {
+        if (mState.engineMode === "local") return;
+        mState.engineMode = "local";
+        try { localStorage.setItem(ENGINE_MODE_KEY, "local"); } catch (_) {}
+        notifyToast("Switched to On-Device Local Mode — reloading…");
+        setTimeout(() => window.location.reload(), 250);
+      });
+    }
+    if (engineRemoteBtn) {
+      engineRemoteBtn.addEventListener("click", () => {
+        mState.engineMode = "remote";
+        try { localStorage.setItem(ENGINE_MODE_KEY, "remote"); } catch (_) {}
+        renderStatusUI();
+        checkHealth();
+      });
+    }
+    if (resetLocalDbBtn) {
+      resetLocalDbBtn.addEventListener("click", () => {
+        if (window.SkillProofLocalEngine) window.SkillProofLocalEngine.resetLocalDb();
+        notifyToast("Local data reset — reloading…");
+        setTimeout(() => window.location.reload(), 250);
+      });
+    }
 
     if (openBtn) openBtn.addEventListener("click", () => openSettings(true));
     if (connPill) connPill.addEventListener("click", () => openSettings(true));
@@ -845,6 +920,8 @@
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         try {
+          mState.engineMode = "remote";
+          try { localStorage.setItem(ENGINE_MODE_KEY, "remote"); } catch (_) {}
           const saved = setBackendUrl(input ? input.value : DEFAULT_BACKEND_URL);
           const result = await checkHealth(saved);
           if (result.ok) {
@@ -867,23 +944,44 @@
     // Intercept clicks on any dynamically updated /api/* download links
     document.addEventListener(
       "click",
-      (e) => {
+      async (e) => {
         const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
         if (!a) return;
-        const href = a.getAttribute("href") || "";
-        if (isApiPath(href)) {
-          a.setAttribute("data-api-path", href);
-          a.setAttribute("href", apiUrl(href));
+        const rawPath = a.getAttribute("data-api-path") || a.getAttribute("href") || "";
+        if (!isApiPath(rawPath)) return;
+        if (mState.engineMode === "local" && window.SkillProofLocalEngine) {
+          e.preventDefault();
+          try {
+            const res = await window.SkillProofLocalEngine.handleRequest(rawPath, { method: "GET" });
+            const text = await res.text();
+            const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+            const blobUrl = URL.createObjectURL(blob);
+            const tmp = document.createElement("a");
+            tmp.href = blobUrl;
+            tmp.download = rawPath.includes("fairness") ? "skillproof_fairness_audit.csv" : "skillproof_roadmap.csv";
+            document.body.appendChild(tmp);
+            tmp.click();
+            tmp.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+            notifyToast("CSV exported locally!");
+          } catch (err) {
+            notifyToast("Export failed: " + err.message);
+          }
+          return;
         }
+        a.setAttribute("data-api-path", rawPath);
+        a.setAttribute("href", apiUrl(rawPath));
       },
       true
     );
 
     window.addEventListener("online", () => {
+      if (mState.engineMode === "local") return;
       mState.bannerDismissed = false;
       checkHealth();
     });
     window.addEventListener("offline", () => {
+      if (mState.engineMode === "local") return;
       mState.bannerDismissed = false;
       setStatus("offline", "Device went offline");
     });
@@ -899,10 +997,14 @@
       dismissSplash(mState.status === "online" ? "Ready" : "Starting offline view");
     }, SPLASH_MAX_WAIT_MS);
 
-    // Run non-blocking health probe only if boot hasn't resolved status yet
-    setTimeout(() => {
-      if (mState.status === "checking") checkHealth();
-    }, 1200);
+    // In local on-device mode, mark online immediately with zero network wait; in remote mode wait for app.js boot
+    if (mState.engineMode === "local") {
+      setTimeout(() => checkHealth(), 80);
+    } else {
+      setTimeout(() => {
+        if (mState.status === "checking") checkHealth();
+      }, 1200);
+    }
   }
 
   window.SkillProofMobile = {
@@ -915,6 +1017,7 @@
     closeSettings,
     handleBackButton,
     getStatus: () => mState.status,
+    getEngineMode: () => mState.engineMode,
   };
 
   if (document.readyState === "loading") {

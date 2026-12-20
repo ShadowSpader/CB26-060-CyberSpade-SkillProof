@@ -1,44 +1,36 @@
-# SkillProof Mobile App (Capacitor Android Wrapper)
+# SkillProof Mobile App (Standalone On-Device Android APK)
 
-Standalone Android wrapper for **SkillProof** (CodeBharat 2026 PS3 · Team CyberSpade `CB26-060`).
+Standalone **zero-laptop, zero-internet** Capacitor Android app for **SkillProof** (CodeBharat 2026 PS3 · Team CyberSpade `CB26-060`).
 
 - **App Name:** `SkillProof`
 - **App ID:** `com.cyberspade.skillproof`
-- **Capacitor:** `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` (`8.7.1`)
+- **Version:** `2.0.0` (`versionCode 4`)
+- **Default Mode:** **On-Device (Local)** — runs 100% locally on the phone in Airplane Mode with zero laptop, Wi-Fi, or server needed.
 
-## Structure
+## What Runs Locally On-Device
 
-- `www/` — Mobile-first frontend assets synced from `../static/` plus:
-  - `mobile-config.js` — Configurable Backend URL (`localStorage`), `/api/*` request rewriting, CSV link rewriting, cached read-only summary fallback, and offline fallback banner.
-  - `mobile-config.css` — Safe-area inset support, mobile touch targets, Backend URL settings modal, and offline fallback banner styles.
-- `scripts/sync-www.mjs` — Copies `../static/` into `www/` and injects the mobile configuration layer into `www/index.html` without touching `../static/`.
-- `android/` — Generated Capacitor Android project (`usesCleartextTraffic="true"` enabled so HTTP LAN/emulator servers work).
-- `../.github/workflows/build-android-apk.yml` — Cloud build workflow producing a downloadable `SkillProof-debug-apk` artifact on every push to `mobile_app/`.
+- `www/local-data.json` (~113.5 KB) — Bundled copy of all 32 skills, 8 roles, 120 learners, 1,680 past attempts, 40 quiz items, 22 EN/HI/KN sample answers, 60 free resources, 6 recruiter queries, and 20 fairness probe rows.
+- `www/local-engine.js` — Pure-JS port of the FastAPI backend:
+  - 1PL IRT-lite adaptive assessment & anti-cheat signals
+  - Blind EN / HI / KN open-answer rubric scorer (`0.0000` probe variance, `22/22` exact match, `MAE = 0.0`)
+  - Prerequisite-aware weekly roadmap builder & local CSV export
+  - Real pure-JS **HMAC-SHA256** blind credential issuer & tamper verifier (cross-compatible with Python `credentials.py`)
+  - Recruiter discovery, fairness audit & on-device AI helper
+  - Full persistent Student & Employer Portals (`localStorage`) with demo accounts (`l089@skillproof.demo`, `l019@skillproof.demo`, `recruiter@cyberspade.demo`, `talent@kaveridata.demo`)
 
-## Connecting to the FastAPI Backend
+## Optional Remote FastAPI Server Mode
 
-Start the backend listening on all interfaces (not just `127.0.0.1`):
+Open **Settings → Backend Engine Mode → Remote Server** to point to a laptop server (`uvicorn main:app --host 0.0.0.0 --port 8000`) via `http://10.0.2.2:8000` (emulator), `http://127.0.0.1:8000` (`adb reverse`), or `http://<laptop-ip>:8000` (same Wi-Fi/hotspot) for live Gemini AI or shared SQLite sync.
 
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-Tap **Server: ...** in the app header (or **Backend URL** on the offline banner) to configure:
-
-- **Android Emulator:** `http://10.0.2.2:8000` (default)
-- **Real Android phone (same Wi-Fi / hotspot):** `http://<laptop-ip>:8000`
-- **USB cable (`adb reverse tcp:8000 tcp:8000`):** `http://127.0.0.1:8000`
-
-## Updating Assets from `../static/`
+## Updating Bundled Data or Frontend Assets
 
 ```bash
+python mobile_app/scripts/bundle-local-data.py
 cd mobile_app
 npm install
 npm run cap:sync
 ```
 
-> Note: Commit `mobile_app/www/` and `mobile_app/package-lock.json`. GitHub Actions runs `npm ci && npx cap sync android` and does **not** overwrite manual edits in `mobile_app/www/`.
+## Downloading the APK
 
-## Downloading the Debug APK
-
-Push changes under `mobile_app/` to GitHub (or run the **Build SkillProof Android Debug APK** workflow manually from the **Actions** tab), then download the `SkillProof-debug-apk` artifact (`app-debug.apk`) and install it on any Android phone (allow "Install unknown apps" when prompted).
+Push changes under `mobile_app/` to GitHub (or run **Build SkillProof Android Debug APK** from the **Actions** tab), download the `SkillProof-debug-apk` artifact, unzip, and install `app-debug.apk`.

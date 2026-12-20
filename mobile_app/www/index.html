@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./mobile-config.css" />
   <!-- Air-gapped local Chart.js bundle (zero external CDN requests) + SVG fallback in app.js -->
   <script defer src="./vendor/chart.umd.min.js"></script>
+  <script defer src="./local-engine.js"></script>
   <script defer src="./mobile-config.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./portal.js"></script>
@@ -1643,34 +1644,47 @@
       </div>
 
       <div class="mobile-sheet-section">
-        <div class="mobile-sheet-label">FastAPI Backend Server</div>
-        <form id="mobileBackendForm">
-          <label class="field-label" for="mobileBackendInput">Server URL</label>
-          <input
-            id="mobileBackendInput"
-            class="input mono"
-            type="text"
-            inputmode="url"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            placeholder="http://10.0.2.2:8000"
-            required
-          />
-          <div class="mobile-preset-row">
-            <button type="button" class="mobile-preset-chip" data-backend-preset="http://10.0.2.2:8000">Emulator (10.0.2.2:8000)</button>
-            <button type="button" class="mobile-preset-chip" data-backend-preset="http://127.0.0.1:8000">USB adb (127.0.0.1:8000)</button>
+        <div class="mobile-sheet-label">Backend Engine Mode</div>
+        <div class="mobile-mode-switch" role="group" aria-label="Engine Mode">
+          <button type="button" class="mobile-mode-btn active" id="mobileEngineLocalBtn">On-Device (Local)</button>
+          <button type="button" class="mobile-mode-btn" id="mobileEngineRemoteBtn">Remote Server</button>
+        </div>
+        <div id="mobileLocalEnginePanel">
+          <div class="mobile-local-card">
+            <strong>Standalone Mode Active</strong> — Running 100% locally on this phone with zero laptop, Wi-Fi, or internet needed (120 learners, 40 quiz items, 60 resources, real HMAC-SHA256 signing &amp; persistent local storage).
           </div>
-          <div id="mobileConnStatus" class="mobile-conn-status">Current URL: http://10.0.2.2:8000</div>
           <div class="btn-row mt-2">
-            <button type="submit" class="btn btn-primary btn-sm">Save &amp; Connect</button>
-            <button type="button" class="btn btn-outline btn-sm" id="mobileBackendTestBtn">Test</button>
-            <button type="button" class="btn btn-outline btn-sm" id="mobileBackendResetBtn">Reset</button>
+            <button type="button" class="btn btn-outline btn-sm" id="mobileResetLocalDbBtn">Reset Local Data</button>
           </div>
-        </form>
-        <div class="mobile-help-note">
-          <strong>Real phone on Wi-Fi / Hotspot:</strong><br />
-          Run <code>uvicorn main:app --host 0.0.0.0 --port 8000</code> on your laptop, then enter <code>http://&lt;laptop-ip&gt;:8000</code> above.
+        </div>
+        <div id="mobileRemoteEnginePanel" class="hidden">
+          <form id="mobileBackendForm">
+            <label class="field-label" for="mobileBackendInput">FastAPI Server URL</label>
+            <input
+              id="mobileBackendInput"
+              class="input mono"
+              type="text"
+              inputmode="url"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="http://10.0.2.2:8000"
+              required
+            />
+            <div class="mobile-preset-row">
+              <button type="button" class="mobile-preset-chip" data-backend-preset="http://10.0.2.2:8000">Emulator (10.0.2.2:8000)</button>
+              <button type="button" class="mobile-preset-chip" data-backend-preset="http://127.0.0.1:8000">USB adb (127.0.0.1:8000)</button>
+            </div>
+            <div id="mobileConnStatus" class="mobile-conn-status">Current URL: http://10.0.2.2:8000</div>
+            <div class="btn-row mt-2">
+              <button type="submit" class="btn btn-primary btn-sm">Save &amp; Connect</button>
+              <button type="button" class="btn btn-outline btn-sm" id="mobileBackendTestBtn">Test</button>
+              <button type="button" class="btn btn-outline btn-sm" id="mobileBackendResetBtn">Reset</button>
+            </div>
+          </form>
+          <div class="mobile-help-note">
+            Optional: connect to your laptop FastAPI server (<code>uvicorn main:app --host 0.0.0.0 --port 8000</code>) for live Gemini AI or shared SQLite sync.
+          </div>
         </div>
       </div>
 
@@ -1703,7 +1717,7 @@
           <button type="button" class="btn btn-outline btn-sm" id="mobileReloadAppBtn">Reload App</button>
           <button type="button" class="btn btn-outline btn-sm" id="mobileClearCacheBtn">Clear Cache</button>
         </div>
-        <div class="mobile-about-line"><span>App</span><strong>SkillProof v1.2.0</strong></div>
+        <div class="mobile-about-line"><span>App</span><strong>SkillProof v2.0.0</strong></div>
         <div class="mobile-about-line"><span>Package</span><strong class="mono">com.cyberspade.skillproof</strong></div>
         <div class="mobile-about-line"><span>Team</span><strong>CyberSpade · CB26-060</strong></div>
       </div>

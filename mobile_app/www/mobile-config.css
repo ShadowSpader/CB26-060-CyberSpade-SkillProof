@@ -1026,6 +1026,46 @@ body[data-mode="landing"] .container {
   color: #f3f6fb;
 }
 
+/* Segmented Engine Mode Switcher (On-Device vs Remote Server) */
+.mobile-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #07090e;
+  border: 1px solid var(--sp-line);
+  margin-bottom: 10px;
+}
+
+.mobile-mode-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: transparent;
+  color: #8b9bb4;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mobile-mode-btn.active {
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  color: #042f2e;
+}
+
+.mobile-local-card {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #a7f3d0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
 /* Explicit dark-surface form controls inside the Obsidian Settings bottom sheet
    (immune to whether static/styles.css uses a light or dark page theme) */
 .mobile-modal-card .field-label {
@@ -1065,10 +1105,31 @@ body[data-mode="landing"] .container {
   border-color: rgba(45, 212, 191, 0.45) !important;
 }
 
-.mobile-modal-card .toggle-pill {
+.mobile-modal-card .lang-select,
+body[data-mode="landing"] .mobile-modal-card .lang-select {
+  display: block !important;
+  max-width: 185px !important;
+  min-width: 130px !important;
+  padding: 8px 10px !important;
+  font-size: 0.8rem !important;
+}
+
+.mobile-modal-card .toggle-pill,
+body[data-mode="landing"] .mobile-modal-card .toggle-pill {
   background: rgba(255, 255, 255, 0.07) !important;
   color: #e2e8f0 !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  padding: 6px 12px !important;
+}
+
+.mobile-modal-card .toggle-pill .toggle-label,
+body[data-mode="landing"] .mobile-modal-card .toggle-pill .toggle-label {
+  font-size: 0.76rem !important;
+}
+
+.mobile-modal-card .toggle-pill .toggle-label::after,
+body[data-mode="landing"] .mobile-modal-card .toggle-pill .toggle-label::after {
+  content: none !important;
 }
 
 .mobile-modal-card .toggle-pill[aria-pressed="true"] {
