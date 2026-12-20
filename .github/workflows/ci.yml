@@ -1,0 +1,39 @@
+name: SkillProof CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile-check Python modules
+        run: python -m py_compile main.py engine.py credentials.py fairness_audit.py db.py auth.py portal_routes.py ai_assistant.py
+
+      - name: Run automated test suite (isolated temp DB)
+        run: python -m unittest discover -s tests -v
+
+      - name: Guard against committed secrets
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "ERROR: .env must never be committed."
+            exit 1
+          fi
+          if git ls-files | grep -Eq '\.db(-wal|-shm)?$'; then
+            echo "ERROR: SQLite runtime DB files must never be committed."
+            exit 1
+          fi
