@@ -221,7 +221,7 @@
       // Populate Role Dropdown once
       if (pState.meta && !$("spRole").options.length) {
         $("spRole").innerHTML = pState.meta.roles
-          .map((r) => `<option value="${esc(r.role_id)}">${esc(r.role_id)} — ${esc(r.title)}</option>`)
+          .map((r) => `<option value="${esc(r.role_id)}">${esc(r.role_id)} - ${esc(r.title)}</option>`)
           .join("");
       }
 
@@ -251,10 +251,10 @@
             .map(
               (s) => `<tr>
                 <td><strong>${esc(s.skill_id)}</strong> ${esc(s.skill)}</td>
-                <td>${s.self_reported_level != null ? `L${s.self_reported_level}` : '<span class="subtle">—</span>'}</td>
+                <td>${s.self_reported_level != null ? `L${s.self_reported_level}` : '<span class="subtle">-</span>'}</td>
                 <td><strong>L${s.verified_level}</strong> <span class="xs muted">${esc(s.verified_label)}</span></td>
                 <td><span class="pill pill-navy">${esc(s.evidence_source)}</span></td>
-                <td class="xs muted">${esc(s.evidence_submitted || "—")}</td>
+                <td class="xs muted">${esc(s.evidence_submitted || "-")}</td>
                 <td><span class="pill ${statusPillClass(s.verification_status)}">${esc(s.verification_status)}</span></td>
               </tr>`
             )
@@ -311,7 +311,7 @@
                       return `<label class="milestone-row ${checked ? "done" : ""}" style="cursor:pointer;">
                         <input type="checkbox" class="ms-check" data-ms-key="${esc(key)}" ${checked ? "checked" : ""} />
                         <div class="small">
-                          <strong>${esc(it.skill_id)} ${esc(it.skill)}</strong> — ${esc(it.title)}
+                          <strong>${esc(it.skill_id)} ${esc(it.skill)}</strong> - ${esc(it.title)}
                           <div class="xs muted">${it.minutes} min · ${esc(it.language)} · ${esc(it.data_use)} data · free</div>
                         </div>
                       </label>`;
@@ -738,9 +738,9 @@
       $("cmSub").textContent = `${c.target_role_title} · ${c.preferred_language} · ${c.connectivity}` + (!c.blind_mode && c.college_name ? ` · ${c.college_name}` : "");
 
       const skillsHtml = (c.skills_combined || [])
-        .map((s) => `<tr><td><strong>${esc(s.skill_id)}</strong> ${esc(s.skill)}</td><td>${s.self_reported_level != null ? `L${s.self_reported_level}` : "—"}</td><td><strong>L${s.verified_level}</strong> (${esc(s.evidence_source)})</td><td><span class="pill ${statusPillClass(s.verification_status)}">${esc(s.verification_status)}</span></td></tr>`)
+        .map((s) => `<tr><td><strong>${esc(s.skill_id)}</strong> ${esc(s.skill)}</td><td>${s.self_reported_level != null ? `L${s.self_reported_level}` : "-"}</td><td><strong>L${s.verified_level}</strong> (${esc(s.evidence_source)})</td><td><span class="pill ${statusPillClass(s.verification_status)}">${esc(s.verification_status)}</span></td></tr>`)
         .join("");
-      const projsHtml = (c.projects || []).map((p) => `<li><strong>${esc(p.title)}</strong>${p.description ? ` — ${esc(p.description)}` : ""}${p.url ? ` (<a href="${esc(p.url)}" target="_blank" rel="noopener">link</a>)` : ""}</li>`).join("");
+      const projsHtml = (c.projects || []).map((p) => `<li><strong>${esc(p.title)}</strong>${p.description ? ` - ${esc(p.description)}` : ""}${p.url ? ` (<a href="${esc(p.url)}" target="_blank" rel="noopener">link</a>)` : ""}</li>`).join("");
 
       $("cmBody").innerHTML = `
         <div class="grid grid-2">
@@ -888,7 +888,7 @@
           (sk) => `<tr><td>${esc(sk.skill_id)} ${esc(sk.skill)}</td>${cands
             .map((c) => {
               const found = (c.verified_skills || []).find((v) => v.skill_id === sk.skill_id);
-              return `<td>${found ? `<span class="pill pill-teal">L${found.level}</span>` : '<span class="subtle">—</span>'}</td>`;
+              return `<td>${found ? `<span class="pill pill-teal">L${found.level}</span>` : '<span class="subtle">-</span>'}</td>`;
             })
             .join("")}</tr>`
         )
@@ -911,7 +911,7 @@
               (a) => `<tr>
                 <td><button type="button" class="btn btn-outline btn-sm emp-view-cand" data-lid="${esc(a.learner_id)}">${esc(a.display_label)}</button></td>
                 <td class="small"><strong>${esc(a.opp_title)}</strong></td>
-                <td class="xs muted">${esc(a.cover_note || "—")}</td>
+                <td class="xs muted">${esc(a.cover_note || "-")}</td>
                 <td class="xs muted">${esc((a.applied_at || "").slice(0, 10))}</td>
                 <td>
                   <select class="select app-status-sel" data-aid="${esc(a.application_id)}" style="min-width:140px;">
@@ -940,7 +940,7 @@
               method: "PATCH",
               body: JSON.stringify({ status: st, feedback_message: fb || null }),
             });
-            toast(`Updated status to "${st}" — student portal synced!`);
+            toast(`Updated status to "${st}". Student portal synced!`);
             loadEmployerApps();
           } catch (e) {
             toast(e.message);

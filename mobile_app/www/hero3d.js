@@ -80,7 +80,7 @@
     if (!track || !rig) return;
 
     const ctx = canvas ? canvas.getContext("2d") : null;
-    const particles = createParticles(42);
+    const particles = createParticles(window.innerWidth < 768 ? 16 : 42);
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const state = {
@@ -300,7 +300,7 @@
 
     if (stage) {
       stage.addEventListener("pointerdown", (e) => {
-        if (isFxDisabled() || e.target.closest("button, a, input, select")) return;
+        if (e.pointerType === "touch" || isFxDisabled() || e.target.closest("button, a, input, select")) return;
         state.dragging = true;
         state.lastX = e.clientX;
         state.lastY = e.clientY;

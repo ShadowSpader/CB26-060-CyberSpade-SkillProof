@@ -1,4 +1,4 @@
-/* SkillProof — All 22 Eighth Schedule Languages of India + English (23 Total)
+/* SkillProof - All 22 Eighth Schedule Languages of India + English (23 Total)
  * Honest coverage tiers:
  *   "full"    -> Full 349-string UI translation + calibrated 0–4 open-answer scorer (en, hi, kn)
  *   "core"    -> Core UI translation pack (nav, hero, auth, portal headings, CTAs, statuses);

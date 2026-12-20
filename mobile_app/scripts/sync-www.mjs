@@ -329,7 +329,7 @@ const settingsSheet = `
           <button type="button" class="btn btn-outline btn-sm" id="mobileReloadAppBtn">Reload App</button>
           <button type="button" class="btn btn-outline btn-sm" id="mobileClearCacheBtn">Clear Cache</button>
         </div>
-        <div class="mobile-about-line"><span>App</span><strong>SkillProof v1.1.0</strong></div>
+        <div class="mobile-about-line"><span>App</span><strong>SkillProof v1.2.0</strong></div>
         <div class="mobile-about-line"><span>Package</span><strong class="mono">com.cyberspade.skillproof</strong></div>
         <div class="mobile-about-line"><span>Team</span><strong>CyberSpade · CB26-060</strong></div>
       </div>
@@ -367,6 +367,21 @@ for (const id of ["globalLangSwitcher", "lowDataToggle"]) {
     console.error(`Expected exactly 1 instance of #${id}, found ${count}`);
     process.exit(1);
   }
+}
+
+// Patch hero3d.js in www/ only so touch scrolling is never hijacked and mobile stays smooth
+const hero3dDst = path.join(wwwDir, "hero3d.js");
+if (fs.existsSync(hero3dDst)) {
+  let heroJs = fs.readFileSync(hero3dDst, "utf8");
+  heroJs = heroJs.replace(
+    "const particles = createParticles(42);",
+    "const particles = createParticles(window.innerWidth < 768 ? 16 : 42);"
+  );
+  heroJs = heroJs.replace(
+    'if (isFxDisabled() || e.target.closest("button, a, input, select")) return;',
+    'if (e.pointerType === "touch" || isFxDisabled() || e.target.closest("button, a, input, select")) return;'
+  );
+  fs.writeFileSync(hero3dDst, heroJs, "utf8");
 }
 
 fs.writeFileSync(path.join(wwwDir, "index.html"), html, "utf8");

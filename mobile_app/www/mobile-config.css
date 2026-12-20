@@ -1,12 +1,11 @@
 /* SkillProof Native Android App Shell — Obsidian Dark × Teal Design System
- * Seamless visual match with SkillProof's sleek Obsidian UI (Linear × Vercel × Resend):
- *  - Branded in-app launch splash (#07090E -> #0F4C4C)
- *  - Single-row 58px translucent Obsidian app bar with live status pill & settings button
- *  - Persistent dark glass Material 3 bottom navigation bar with safe-area insets
- *  - Sticky horizontal pill stepper for the 5-Module Lab
- *  - Native slide-up Settings & Server Configuration bottom sheet
- *  - Clean Ask-AI FAB/drawer clearance above the bottom nav bar
- *  - Pull-to-refresh pill indicator, calm offline fallback card, smooth touch ergonomics
+ * Bug-fix release v1.2.0:
+ *  - Fixes topbar overlap caused by legacy `.topbar-utils { width: 100%; }`
+ *  - Eliminates 100px horizontal overflow inside `#view-assess` (CSS grid `min-width: 0`)
+ *  - Fixes 220vh sticky hero scroll trap & clipped floating chips on mobile
+ *  - Hides scrollbar hairline under 5-Module Lab pill stepper
+ *  - Properly clears Ask-AI FAB/drawer & hides FAB when Settings/Candidate modals are open
+ *  - Safe viewport units (`dvh`) & tighter, cleaner Settings bottom sheet
  */
 
 :root {
@@ -23,9 +22,10 @@
   --sp-line-strong: rgba(255, 255, 255, 0.17);
 }
 
-/* Native touch ergonomics */
+/* Native touch ergonomics & strict horizontal overflow prevention */
 html, body {
-  overflow-x: hidden;
+  max-width: 100vw;
+  overflow-x: clip !important;
   background-color: var(--sp-obsidian);
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
@@ -51,18 +51,74 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   transform: scale(0.96);
 }
 
+/* Hide scrollbars on horizontal swipe rows while keeping smooth touch scroll */
+#labNavWrap,
+#labNavWrap .nav-tabs,
+.nav-tabs,
+.portal-tabs,
+.sidebar-nav,
+.table-wrap {
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+#labNavWrap::-webkit-scrollbar,
+#labNavWrap .nav-tabs::-webkit-scrollbar,
 .nav-tabs::-webkit-scrollbar,
 .portal-tabs::-webkit-scrollbar,
+.sidebar-nav::-webkit-scrollbar,
 .table-wrap::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
 }
-.nav-tabs,
-.portal-tabs {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+
+/* Prevent CSS Grid / Flex children from blowing past viewport width */
+.grid > *,
+.stack-lg,
+.stack-sm,
+.card,
+.card-header > *,
+.card-subtle,
+.hero-strip > *,
+.app-main,
+.app-shell > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
 }
+
+.card-header {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.card code,
+.banner code,
+.view-desc code {
+  word-break: break-word;
+}
+
+.select,
+.input,
+.textarea {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
 .table-wrap {
-  -webkit-overflow-scrolling: touch;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+.btn-row {
+  flex-wrap: wrap !important;
+  max-width: 100%;
+}
+
+/* Hide floating Ask AI button when modal/sheet overlays are open */
+body.sp-modal-open .ask-ai-fab,
+body.sp-modal-open .ask-ai-drawer {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* =========================================================================
@@ -157,7 +213,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   position: fixed;
   top: calc(var(--sp-safe-top) + var(--sp-appbar-h) + 8px);
   left: 50%;
-  transform: translate(-50%, -60px);
+  transform: translate(-50%, -64px);
   z-index: 60;
   display: inline-flex;
   align-items: center;
@@ -196,24 +252,27 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 }
 
 /* =========================================================================
- * Sleek Single-Row Obsidian Top App Bar
+ * Sleek Single-Row Obsidian Top App Bar (Bulletproof Flex Layout)
  * ========================================================================= */
-.topbar {
+.topbar,
+body[data-mode="landing"] .topbar {
   position: sticky !important;
   top: 0;
   z-index: 50;
-  background: rgba(7, 9, 14, 0.94) !important;
+  background: rgba(7, 9, 14, 0.96) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--sp-line) !important;
   padding-top: var(--sp-safe-top);
-  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.8) !important;
 }
 
-.topbar-inner {
+.topbar-inner,
+body[data-mode="landing"] .topbar-inner {
+  width: 100% !important;
   max-width: 1120px;
   margin: 0 auto;
-  min-height: var(--sp-appbar-h);
+  min-height: var(--sp-appbar-h) !important;
   padding: 8px 14px !important;
   display: flex !important;
   align-items: center !important;
@@ -222,68 +281,85 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   flex-wrap: nowrap !important;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.brand,
+body[data-mode="landing"] .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
   color: #f8fafc !important;
   text-decoration: none;
-  min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 110px);
+  overflow: hidden;
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #2dd4bf 0%, #0d9488 60%, #0f766e 100%);
-  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
-  color: #ffffff;
-  flex-shrink: 0;
+.brand-mark,
+body[data-mode="landing"] .brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(145deg, #2dd4bf 0%, #0d9488 60%, #0f766e 100%) !important;
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35) !important;
+  color: #ffffff !important;
+  flex-shrink: 0 !important;
 }
 
 .mobile-brand-stack {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 
-.brand-title {
+.brand-title,
+body[data-mode="landing"] .brand-title {
   color: #f8fafc !important;
-  font-size: 1.04rem;
-  font-weight: 800;
+  font-size: 1.04rem !important;
+  font-weight: 800 !important;
   letter-spacing: -0.025em;
   line-height: 1.12;
-  white-space: nowrap;
-}
-
-.mobile-brand-sub {
-  color: #8b9bb4;
-  font-size: 0.67rem;
-  font-weight: 600;
-  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Hide desktop inline nav/util rows inside the single-row native app bar
-   (live controls remain in DOM inside Bottom Nav & Settings Bottom Sheet) */
+.mobile-brand-sub {
+  color: #94a3b8;
+  font-size: 0.67rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Completely remove desktop header groups from flex layout
+   (live controls live in Bottom Nav & Settings Bottom Sheet) */
 #heroCenterNav,
+body[data-mode="landing"] #heroCenterNav,
 #headerNavActions,
 #headerUserBar,
 #mobileBackendBtn,
-.topbar-utils > #globalLangSwitcher,
-.topbar-utils > #lowDataToggle,
-.topbar-utils > #heroSkipToAppBtn {
+.topbar-nav,
+.topbar-utils,
+body[data-mode="landing"] .topbar-utils {
   display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 .mobile-appbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  position: static !important;
+  margin-left: auto !important;
 }
 
 .mobile-conn-pill {
@@ -301,6 +377,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.15s ease, transform 0.12s ease;
 }
 
@@ -354,7 +431,97 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 }
 
 /* =========================================================================
- * 5-Module Lab Sticky Horizontal Pill Stepper (Obsidian)
+ * Landing Hero Mobile Ergonomics (No 220vh sticky trap, no clipped chips!)
+ * ========================================================================= */
+.hero3d-track {
+  height: auto !important;
+  overflow: hidden !important;
+}
+
+.hero3d-stage {
+  position: relative !important;
+  top: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  padding: 20px 0 30px !important;
+  cursor: default !important;
+}
+
+.hero3d-inner {
+  grid-template-columns: 1fr !important;
+  gap: 20px !important;
+  padding: 12px 16px 20px !important;
+}
+
+.hero3d-copy {
+  max-width: 100% !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.hero3d-title {
+  font-size: clamp(1.85rem, 7.5vw, 2.55rem) !important;
+  line-height: 1.1 !important;
+}
+
+.hero3d-scene {
+  min-height: 250px !important;
+  padding: 8px 0 18px !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  width: 100% !important;
+}
+
+.hero3d-rig {
+  width: min(244px, 64vw) !important;
+  max-width: 100% !important;
+}
+
+.hero3d-grid {
+  left: 0 !important;
+  right: 0 !important;
+}
+
+.hero3d-float-chip {
+  font-size: 0.64rem !important;
+  padding: 5px 9px !important;
+  max-width: 140px !important;
+}
+
+.chip-top {
+  left: -4% !important;
+  top: 6% !important;
+}
+
+.chip-right {
+  right: -6% !important;
+  top: 46% !important;
+}
+
+.chip-bottom {
+  left: 4% !important;
+  bottom: 4% !important;
+}
+
+.hero3d-cue,
+.hero3d-drag-hint {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  .hero3d-inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+    padding: 36px 28px !important;
+  }
+  .hero3d-rig {
+    width: 340px !important;
+  }
+}
+
+/* =========================================================================
+ * 5-Module Lab Sticky Horizontal Pill Stepper (Obsidian, zero scrollbar)
  * ========================================================================= */
 #labNavWrap.nav-wrap {
   position: static !important;
@@ -365,59 +532,64 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   border-bottom: 1px solid var(--sp-line) !important;
   padding: 8px 12px !important;
   box-shadow: none !important;
-  overflow-x: auto;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 #labNavWrap .nav-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  width: max-content;
-  min-width: 100%;
-  margin: 0 auto;
-  padding: 0;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 4px 0 0 !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 #labNavWrap .step-arrow {
-  display: none;
+  display: none !important;
 }
 
 #labNavWrap .nav-tab {
-  flex: 0 0 auto;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.77rem;
-  font-weight: 700;
-  border: 1px solid var(--sp-line);
-  background: #141a29;
-  color: #98a6bb;
-  white-space: nowrap;
-  min-height: 36px;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.77rem !important;
+  font-weight: 700 !important;
+  border: 1px solid var(--sp-line) !important;
+  background: #141a29 !important;
+  color: #98a6bb !important;
+  white-space: nowrap !important;
+  min-height: 36px !important;
   transition: all 0.15s ease;
 }
 
 #labNavWrap .nav-tab.active {
-  background: linear-gradient(135deg, #14b8a6, #0d9488);
-  color: #042f2e;
-  border-color: transparent;
-  box-shadow: 0 4px 14px -4px rgba(20, 184, 166, 0.55);
+  background: linear-gradient(135deg, #14b8a6, #0d9488) !important;
+  color: #042f2e !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px -4px rgba(20, 184, 166, 0.55) !important;
 }
 
 #labNavWrap .nav-num {
-  width: 18px;
-  height: 18px;
-  font-size: 0.67rem;
-  background: rgba(255, 255, 255, 0.1);
-  color: inherit;
+  width: 18px !important;
+  height: 18px !important;
+  font-size: 0.67rem !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: inherit !important;
 }
 
 #labNavWrap .nav-tab.active .nav-num {
-  background: rgba(4, 47, 46, 0.22);
-  color: #042f2e;
+  background: rgba(4, 47, 46, 0.22) !important;
+  color: #042f2e !important;
 }
 
 /* =========================================================================
@@ -429,7 +601,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   right: 0;
   bottom: 0;
   z-index: 55;
-  background: rgba(11, 15, 23, 0.96);
+  background: rgba(11, 15, 23, 0.97);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--sp-line);
@@ -510,14 +682,19 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
  * Calm Obsidian Offline Fallback Card
  * ========================================================================= */
 .mobile-offline-banner {
-  margin: 0 0 12px;
+  margin: 10px 12px 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(239, 68, 68, 0.10);
-  border: 1px solid rgba(248, 113, 113, 0.34);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.38);
   color: #fecaca;
   font-size: 0.79rem;
   line-height: 1.44;
+}
+
+body[data-mode="landing"] .mobile-offline-banner {
+  margin: 10px 12px 0;
+  background: #1b0f14;
 }
 
 .mobile-offline-inner {
@@ -545,7 +722,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 .mobile-offline-url {
   font-family: var(--font-mono);
   font-size: 0.71rem;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   color: #ffffff;
   padding: 1px 6px;
   border-radius: 5px;
@@ -574,7 +751,13 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
  * Main Content, Ask-AI Clearance, Toast & Smooth View Transitions
  * ========================================================================= */
 .container {
-  padding-bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 74px) !important;
+  width: 100% !important;
+  max-width: 1120px;
+  padding-bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 76px) !important;
+}
+
+body[data-mode="landing"] .container {
+  padding-top: 0 !important;
 }
 
 .portal-mode:not(.hidden) {
@@ -593,18 +776,22 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 /* Keep Ask-AI floating widget safely above the bottom navigation bar */
 .ask-ai-fab {
   right: 14px !important;
-  bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 14px) !important;
+  bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 12px) !important;
+  padding: 9px 14px !important;
+  font-size: 0.79rem !important;
   z-index: 54 !important;
+  transition: opacity 0.16s ease, transform 0.14s ease !important;
 }
 
 .ask-ai-drawer {
   right: 12px !important;
   left: 12px !important;
-  bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 70px) !important;
+  bottom: calc(var(--sp-bottomnav-h) + var(--sp-safe-bottom) + 66px) !important;
   width: auto !important;
   max-width: 420px !important;
   margin-left: auto !important;
-  max-height: calc(100vh - var(--sp-appbar-h) - var(--sp-bottomnav-h) - var(--sp-safe-top) - var(--sp-safe-bottom) - 102px) !important;
+  max-height: calc(100vh - var(--sp-appbar-h) - var(--sp-bottomnav-h) - var(--sp-safe-top) - var(--sp-safe-bottom) - 96px) !important;
+  max-height: calc(100dvh - var(--sp-appbar-h) - var(--sp-bottomnav-h) - var(--sp-safe-top) - var(--sp-safe-bottom) - 96px) !important;
   z-index: 65 !important;
 }
 
@@ -617,6 +804,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   border-radius: 14px;
   padding: 11px 16px;
   font-size: 0.82rem;
+  pointer-events: none;
   z-index: 120 !important;
 }
 
@@ -629,6 +817,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 .modal-dialog {
   border-radius: 20px;
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
 }
 
 /* =========================================================================
@@ -657,11 +846,12 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   width: 100%;
   max-width: 560px;
   max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   background: #0b0f17;
   border-top: 1px solid var(--sp-line-strong);
   border-radius: 24px 24px 0 0;
-  padding: 10px 16px calc(22px + var(--sp-safe-bottom));
+  padding: 10px 16px calc(20px + var(--sp-safe-bottom));
   box-shadow: 0 -20px 50px -12px rgba(0, 0, 0, 0.9);
   color: #e6ecf5;
   animation: spSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -677,7 +867,7 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
 }
 
 .mobile-modal-head {
@@ -685,12 +875,12 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .mobile-modal-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 800;
   color: #f3f6fb;
   letter-spacing: -0.02em;
@@ -699,37 +889,37 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 .mobile-sheet-section {
   background: #121826;
   border: 1px solid var(--sp-line);
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 12px;
+  border-radius: 15px;
+  padding: 12px 13px;
+  margin-bottom: 10px;
 }
 
 .mobile-sheet-label {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #6e7f98;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .mobile-pref-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
+  gap: 10px;
+  padding: 6px 0;
 }
 
 .mobile-pref-row + .mobile-pref-row {
   border-top: 1px solid var(--sp-line);
-  padding-top: 12px;
+  padding-top: 10px;
   margin-top: 4px;
 }
 
 .mobile-pref-row .lang-select {
-  min-width: 138px;
-  max-width: 195px;
+  min-width: 130px;
+  max-width: 185px;
   border-radius: 10px;
 }
 
@@ -737,17 +927,18 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .mobile-account-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: linear-gradient(135deg, #14b8a6, #0f766e);
   color: #042f2e;
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -765,9 +956,9 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   background: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 5px 10px;
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -779,10 +970,10 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 }
 
 .mobile-conn-status {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  font-size: 0.78rem;
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 0.76rem;
   line-height: 1.4;
   border: 1px solid var(--sp-line);
   background: rgba(255, 255, 255, 0.04);
@@ -802,19 +993,19 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
 }
 
 .mobile-help-note {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 11px;
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--sp-line);
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   color: #98a6bb;
-  line-height: 1.48;
+  line-height: 1.45;
 }
 
 .mobile-help-note code {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   color: #5eead4;
   background: rgba(20, 184, 166, 0.12);
   padding: 1px 5px;
@@ -826,16 +1017,95 @@ button, .mobile-bnav-item, .nav-tab, .portal-tab, .mobile-appbar-iconbtn {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: #98a6bb;
-  padding: 3px 0;
+  padding: 2px 0;
 }
 
 .mobile-about-line strong {
   color: #f3f6fb;
 }
 
-@media (max-width: 440px) {
+/* Explicit dark-surface form controls inside the Obsidian Settings bottom sheet
+   (immune to whether static/styles.css uses a light or dark page theme) */
+.mobile-modal-card .field-label {
+  color: #94a3b8 !important;
+}
+
+.mobile-modal-card .input,
+.mobile-modal-card .select {
+  background: #0e131f !important;
+  color: #f3f6fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+
+.mobile-modal-card .input::placeholder {
+  color: #64748b !important;
+}
+
+.mobile-modal-card .input:focus,
+.mobile-modal-card .select:focus {
+  border-color: #14b8a6 !important;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22) !important;
+  outline: none !important;
+}
+
+.mobile-modal-card .btn-outline,
+.mobile-modal-card .btn-ghost {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+
+.mobile-modal-card .btn-outline:hover,
+.mobile-modal-card .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
+}
+
+.mobile-modal-card .toggle-pill {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.mobile-modal-card .toggle-pill[aria-pressed="true"] {
+  background: rgba(20, 184, 166, 0.2) !important;
+  border-color: rgba(45, 212, 191, 0.5) !important;
+  color: #5eead4 !important;
+}
+
+.mobile-modal-card .subtle {
+  color: #94a3b8 !important;
+}
+
+.mobile-modal-card .fw-700 {
+  color: #f3f6fb !important;
+}
+
+.mobile-modal-card .select option {
+  background: #0e131f;
+  color: #f3f6fb;
+}
+
+/* Keep offline banner crisp on light OR dark pages */
+.mobile-offline-banner,
+body[data-mode="landing"] .mobile-offline-banner {
+  background: #1a1116 !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  color: #fee2e2 !important;
+}
+
+.mobile-offline-banner .btn-outline,
+.mobile-offline-banner .btn-ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+@media (max-width: 360px) {
   .mobile-conn-pill .mc-text {
     display: none;
   }

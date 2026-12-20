@@ -57,6 +57,7 @@
     splashDismissed: false,
     activeMode: "landing",
     signedInRole: null,
+    lastActiveLabView: null,
   };
 
   function isApiPath(input) {
@@ -149,6 +150,8 @@
   function suppressDuplicateOfflineError() {
     const errEl = document.getElementById("globalError");
     if (!errEl || mState.status !== "offline") return;
+    // Guard against re-entrant MutationObserver infinite loop on class attribute!
+    if (errEl.classList.contains("hidden")) return;
     const txt = errEl.textContent || "";
     if (/Failed to initialize SkillProof|Cannot reach SkillProof server|Offline:/i.test(txt)) {
       errEl.classList.add("hidden");
@@ -222,7 +225,7 @@
           : "FastAPI backend did not respond.";
       bannerText.innerHTML =
         `<strong>Server Unreachable</strong> · <span class="mobile-offline-url">${escapeText(mState.backendUrl)}</span><br />` +
-        `<span class="mobile-offline-sub">${escapeText(reason)}${hasCache ? " Showing cached summary stats." : " Tap Server Setup to point to your laptop IP."}</span>`;
+        `<span class="mobile-offline-sub">${escapeText(reason)}${hasCache ? " · Showing cached summary stats." : " · Tap Server Setup to point to your laptop IP."}</span>`;
     }
 
     syncShellChrome();
@@ -431,6 +434,34 @@
     }
 
     // Update Bottom Navigation active state & role-aware labels
+    const themeMeta = typeof document.querySelector === "function" ? document.querySelector('meta[name="theme-color"]') : null;
+    if (themeMeta && themeMeta.getAttribute("content") !== "#07090E") {
+      themeMeta.setAttribute("content", "#07090E");
+    }
+
+    // Track modal state so floating Ask-AI FAB hides cleanly behind overlays
+    const candModal = document.getElementById("candidateModal");
+    const anyOverlayOpen = mState.modalOpen || Boolean(candModal && !candModal.classList.contains("hidden"));
+    if (document.body && document.body.classList && typeof document.body.classList.toggle === "function") {
+      document.body.classList.toggle("sp-modal-open", anyOverlayOpen);
+    }
+
+    // Auto-scroll active 5-Module Lab pill into view only when active view changes
+    if (mode === "lab") {
+      const activeLabTab = typeof document.querySelector === "function" ? document.querySelector("#labNavWrap .nav-tab.active") : null;
+      const activeView = activeLabTab ? (activeLabTab.getAttribute("data-view") || "") : "";
+      if (activeLabTab && activeView && activeView !== mState.lastActiveLabView) {
+        mState.lastActiveLabView = activeView;
+        if (typeof activeLabTab.scrollIntoView === "function") {
+          try {
+            activeLabTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          } catch (_) {}
+        }
+      }
+    } else {
+      mState.lastActiveLabView = null;
+    }
+
     const stuLabel = document.getElementById("mbnavStudentLabel");
     const empLabel = document.getElementById("mbnavEmployerLabel");
     if (stuLabel) stuLabel.textContent = role === "student" ? "My Portal" : "Student";
@@ -558,14 +589,19 @@
     const label = document.getElementById("mobilePtrLabel");
     if (!pill || !label) return;
 
+    let startX = 0;
     let startY = 0;
     let pulling = false;
     let dist = 0;
-    const TRIGGER = 76;
+    const TRIGGER = 82;
+
+    const BLOCK_SELECTOR = ".nav-wrap, .sidebar-nav, .table-wrap, .portal-tabs, .hero3d-stage, .ask-ai-drawer, .modal-backdrop, .mobile-modal-backdrop, input, textarea, select, button";
 
     window.addEventListener("touchstart", (e) => {
       if (mState.modalOpen || window.scrollY > 2) return;
+      if (e.target && e.target.closest && e.target.closest(BLOCK_SELECTOR)) return;
       if (e.touches && e.touches.length === 1) {
+        startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         pulling = true;
         dist = 0;
@@ -574,10 +610,16 @@
 
     window.addEventListener("touchmove", (e) => {
       if (!pulling || !e.touches || e.touches.length !== 1) return;
-      const curY = e.touches[0].clientY;
-      dist = Math.max(0, curY - startY);
-      if (dist > 14 && window.scrollY <= 0) {
-        const clamped = Math.min(82, dist * 0.6);
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      // Only engage on strictly downward vertical pulls
+      if (dy <= 0 || Math.abs(dx) * 1.4 > dy) {
+        if (dist === 0) pulling = false;
+        return;
+      }
+      dist = dy;
+      if (dist > 22 && window.scrollY <= 0) {
+        const clamped = Math.min(82, dist * 0.56);
         pill.classList.add("is-visible");
         pill.classList.remove("is-refreshing");
         pill.style.transform = `translate(-50%, ${clamped - 28}px)`;
@@ -600,12 +642,12 @@
           label.textContent = "Server unreachable";
           setTimeout(() => {
             pill.classList.remove("is-visible", "is-refreshing");
-            pill.style.transform = "translate(-50%, -60px)";
+            pill.style.transform = "translate(-50%, -64px)";
           }, 900);
         }
       } else {
         pill.classList.remove("is-visible", "is-refreshing");
-        pill.style.transform = "translate(-50%, -60px)";
+        pill.style.transform = "translate(-50%, -64px)";
       }
       dist = 0;
     }, { passive: true });
@@ -622,6 +664,13 @@
     if (userBar) obs.observe(userBar, { attributes: true, attributeFilter: ["class"] });
     const stuRoleBtn = document.getElementById("authRoleStudentBtn");
     if (stuRoleBtn) obs.observe(stuRoleBtn, { attributes: true, attributeFilter: ["class"] });
+    const candModal = document.getElementById("candidateModal");
+    if (candModal) obs.observe(candModal, { attributes: true, attributeFilter: ["class"] });
+
+    // Auto-scroll active lab tab into view whenever a tab is clicked
+    document.querySelectorAll("#labNavWrap .nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => setTimeout(syncShellChrome, 40));
+    });
 
     // Watch #globalError to suppress redundant raw initialization message while offline banner is active
     const errEl = document.getElementById("globalError");
@@ -635,6 +684,14 @@
     const clickEl = (id) => {
       const el = document.getElementById(id);
       if (el) el.click();
+    };
+
+    const scrollTopInstant = () => {
+      try {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } catch (_) {
+        window.scrollTo(0, 0);
+      }
     };
 
     document.querySelectorAll("[data-mbnav]").forEach((btn) => {
@@ -666,7 +723,11 @@
             clickEl("navEmployerLoginBtn");
           }
         }
-        setTimeout(syncShellChrome, 40);
+        scrollTopInstant();
+        setTimeout(() => {
+          scrollTopInstant();
+          syncShellChrome();
+        }, 60);
       });
     });
   }
@@ -838,10 +899,10 @@
       dismissSplash(mState.status === "online" ? "Ready" : "Starting offline view");
     }, SPLASH_MAX_WAIT_MS);
 
-    // Run non-blocking health probe if boot hasn't resolved status yet
+    // Run non-blocking health probe only if boot hasn't resolved status yet
     setTimeout(() => {
       if (mState.status === "checking") checkHealth();
-    }, 450);
+    }, 1200);
   }
 
   window.SkillProofMobile = {

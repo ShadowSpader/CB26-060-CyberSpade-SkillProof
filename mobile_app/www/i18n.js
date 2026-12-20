@@ -13,12 +13,24 @@
   // Format: "Exact English text": [Hindi (हिन्दी), Kannada (ಕನ್ನಡ)]
   const DICT = {
     // --- Brand, Header & Nav ---
+    "SkillProof: Where Ability Speaks": ["SkillProof: जहाँ क्षमता बोलती है", "SkillProof: ಇಲ್ಲಿ ಸಾಮರ್ಥ್ಯವೇ ಮಾತನಾಡುತ್ತದೆ"],
+    "Browse in 22 Indian languages + English. Prove real skills with calibrated scoring in English, Hindi & Kannada, free from college tier or marks bias.": [
+      "22 भारतीय भाषाओं और अंग्रेज़ी में ब्राउज़ करें। कॉलेज टियर या अंकों के पक्षपात के बिना अंग्रेज़ी, हिन्दी और कन्नड़ में कैलिब्रेटेड स्कोरिंग से असली कौशल साबित करें।",
+      "22 ಭಾರತೀಯ ಭಾಷೆಗಳು ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬ್ರೌಸ್ ಮಾಡಿ. ಕಾಲೇಜು ಟಿಯರ್ ಅಥವಾ ಅಂಕಗಳ ಪಕ್ಷಪಾತವಿಲ್ಲದೆ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಕ್ಯಾಲಿಬ್ರೇಟೆಡ್ ಸ್ಕೋರಿಂಗ್ ಮೂಲಕ ನಿಜವಾದ ಕೌಶಲ್ಯ ಸಾಬೀತುಪಡಿಸಿ.",
+    ],
+    "Offline-First · Zero Bias": ["ऑफ़लाइन-फ़र्स्ट · शून्य पक्षपात", "ಆಫ್‌ಲೈನ್-ಫಸ್ಟ್ · ಶೂನ್ಯ ಪಕ್ಷಪಾತ"],
+    "Enter Assessment Platform": ["मूल्यांकन प्लेटफ़ॉर्म खोलें", "ಮೌಲ್ಯಮಾಪನ ವೇದಿಕೆ ತೆರೆಯಿರಿ"],
+    "Skip to App": ["सीधे ऐप पर जाएँ", "ಆ್ಯಪ್‌ಗೆ ತೆರಳಿ"],
+    "Assessment": ["मूल्यांकन", "ಮೌಲ್ಯಮಾಪನ"],
+    "Roadmap": ["रोडमैप", "ರೋಡ್‌ಮ್ಯಾಪ್"],
+    "Credentials": ["क्रेडेंशियल्स", "ಕ್ರೆಡೆನ್ಷಿಯಲ್ಸ್"],
+    "Fairness Audit": ["निष्पक्षता ऑडिट", "ನ್ಯಾಯಸಮ್ಮತ ಆಡಿಟ್"],
     "Team CyberSpade · CB26-060 · CodeBharat PS3": ["टीम CyberSpade · CB26-060 · CodeBharat PS3", "ತಂಡ CyberSpade · CB26-060 · CodeBharat PS3"],
     "Offline-Ready Engine": ["ऑफ़लाइन-रेडी इंजन", "ಆಫ್‌ಲೈನ್-ರೆಡಿ ಎಂಜಿನ್"],
     "2G / Low-Data Mode": ["2G / कम-डेटा मोड", "2G / ಕಡಿಮೆ-ಡೇಟಾ ಮೋಡ್"],
-    "2G / Low-Data Mode Active — Text-first layout, zero animations, and low-data learning resources prioritized.": [
-      "2G / कम-डेटा मोड सक्रिय — टेक्स्ट-आधारित लेआउट, कोई एनीमेशन नहीं, और कम-डेटा संसाधन प्राथमिकता पर।",
-      "2G / ಕಡಿಮೆ-ಡೇಟಾ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದೆ — ಪಠ್ಯ-ಪ್ರಧಾನ ವಿನ್ಯಾಸ, ಆನಿಮೇಷನ್ ಇಲ್ಲ, ಮತ್ತು ಕಡಿಮೆ-ಡೇಟಾ ಸಂಪನ್ಮೂಲಗಳಿಗೆ ಆದ್ಯತೆ.",
+    "2G / Low-Data Mode Active: Text-first layout, zero animations, and low-data learning resources prioritized.": [
+      "2G / कम-डेटा मोड सक्रिय - टेक्स्ट-आधारित लेआउट, कोई एनीमेशन नहीं, और कम-डेटा संसाधन प्राथमिकता पर।",
+      "2G / ಕಡಿಮೆ-ಡೇಟಾ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದೆ - ಪಠ್ಯ-ಪ್ರಧಾನ ವಿನ್ಯಾಸ, ಆನಿಮೇಷನ್ ಇಲ್ಲ, ಮತ್ತು ಕಡಿಮೆ-ಡೇಟಾ ಸಂಪನ್ಮೂಲಗಳಿಗೆ ಆದ್ಯತೆ.",
     ],
     "Home": ["होम", "ಮುಖಪುಟ"],
     "5-Module Lab": ["5-मॉड्यूल लैब", "5-ಮಾಡ್ಯೂಲ್ ಲ್ಯಾಬ್"],
@@ -45,9 +57,9 @@
     // --- Landing Page ---
     "CODEBHARAT 2026 · PS3 · THE UNPROVEN TALENT": ["CODEBHARAT 2026 · PS3 · अप्रमाणित प्रतिभा", "CODEBHARAT 2026 · PS3 · ಅಪ್ರಮಾಣಿತ ಪ್ರತಿಭೆ"],
     "Where Ability Waits to Be Seen.": ["जहाँ योग्यता देखे जाने की प्रतीक्षा करती है।", "ಸಾಮರ್ಥ್ಯವು ಗುರುತಿಸಲ್ಪಡಲು ಕಾಯುವ ಸ್ಥಳ."],
-    "SkillProof connects unproven students and forward-thinking employers through adaptive skill assessments, blind English / Hindi / Kannada scoring, low-data learning roadmaps, and tamper-proof HMAC-SHA256 credentials — running 100% locally offline.": [
-      "SkillProof अनुकूली कौशल मूल्यांकन, निष्पक्ष अंग्रेज़ी / हिन्दी / कन्नड़ स्कोरिंग, कम-डेटा रोडमैप, और छेड़छाड़-रोधी HMAC-SHA256 प्रमाणपत्रों के माध्यम से छात्रों और नियोक्ताओं को जोड़ता है — 100% ऑफ़लाइन।",
-      "SkillProof ಹೊಂದಿಕೊಳ್ಳುವ ಕೌಶಲ್ಯ ಮೌಲ್ಯಮಾಪನಗಳು, ನಿಷ್ಪಕ್ಷಪಾತ ಇಂಗ್ಲಿಷ್ / ಹಿಂದಿ / ಕನ್ನಡ ಸ್ಕೋರಿಂಗ್, ಕಡಿಮೆ-ಡೇಟಾ ರೋಡ್‌ಮ್ಯಾಪ್ ಮತ್ತು HMAC-SHA256 ಪ್ರಮಾಣಪತ್ರಗಳ ಮೂಲಕ ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಉದ್ಯೋಗದಾತರನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ — 100% ಆಫ್‌ಲೈನ್.",
+    "SkillProof connects unproven students and forward-thinking employers through adaptive skill assessments, blind English / Hindi / Kannada scoring, low-data learning roadmaps, and tamper-proof HMAC-SHA256 credentials - running 100% locally offline.": [
+      "SkillProof अनुकूली कौशल मूल्यांकन, निष्पक्ष अंग्रेज़ी / हिन्दी / कन्नड़ स्कोरिंग, कम-डेटा रोडमैप, और छेड़छाड़-रोधी HMAC-SHA256 प्रमाणपत्रों के माध्यम से छात्रों और नियोक्ताओं को जोड़ता है - 100% ऑफ़लाइन।",
+      "SkillProof ಹೊಂದಿಕೊಳ್ಳುವ ಕೌಶಲ್ಯ ಮೌಲ್ಯಮಾಪನಗಳು, ನಿಷ್ಪಕ್ಷಪಾತ ಇಂಗ್ಲಿಷ್ / ಹಿಂದಿ / ಕನ್ನಡ ಸ್ಕೋರಿಂಗ್, ಕಡಿಮೆ-ಡೇಟಾ ರೋಡ್‌ಮ್ಯಾಪ್ ಮತ್ತು HMAC-SHA256 ಪ್ರಮಾಣಪತ್ರಗಳ ಮೂಲಕ ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಉದ್ಯೋಗದಾತರನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ - 100% ಆಫ್‌ಲೈನ್.",
     ],
     "Get Started as Student →": ["छात्र के रूप में शुरू करें →", "ವಿದ್ಯಾರ್ಥಿಯಾಗಿ ಪ್ರಾರಂಭಿಸಿ →"],
     "learners connected": ["जुड़े शिक्षार्थी", "ಸಂಪರ್ಕಿತ ಕಲಿಯುವವರು"],
@@ -67,9 +79,9 @@
       "ವಿದ್ಯಾರ್ಥಿಗಳು ಶೈಕ್ಷಣಿಕ ವಿವರಗಳು, ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು, GitHub, ಪ್ರಮಾಣಪತ್ರಗಳು ಮತ್ತು ಸ್ವಯಂ-ವರದಿ ಕೌಶಲ್ಯಗಳೊಂದಿಗೆ ನೋಂದಾಯಿಸುತ್ತಾರೆ.",
     ],
     "Prove Ability (EN/HI/KN)": ["योग्यता सिद्ध करें (EN/HI/KN)", "ಸಾಮರ್ಥ್ಯ ಸಾಬೀತುಪಡಿಸಿ (EN/HI/KN)"],
-    "Complete an IRT-lite adaptive quiz and blind open-ended explanation — scored purely on reasoning.": [
-      "IRT-lite अनुकूली क्विज़ और निष्पक्ष व्याख्या पूरी करें — स्कोर केवल तर्क के आधार पर होता है।",
-      "IRT-lite ಹೊಂದಿಕೊಳ್ಳುವ ಕ್ವಿಜ್ ಮತ್ತು ನಿಷ್ಪಕ್ಷಪಾತ ವಿವರಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ — ತರ್ಕದ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಸ್ಕೋರ್.",
+    "Complete an IRT-lite adaptive quiz and blind open-ended explanation - scored purely on reasoning.": [
+      "IRT-lite अनुकूली क्विज़ और निष्पक्ष व्याख्या पूरी करें - स्कोर केवल तर्क के आधार पर होता है।",
+      "IRT-lite ಹೊಂದಿಕೊಳ್ಳುವ ಕ್ವಿಜ್ ಮತ್ತು ನಿಷ್ಪಕ್ಷಪಾತ ವಿವರಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ - ತರ್ಕದ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಸ್ಕೋರ್.",
     ],
     "Grow & Certify": ["आगे बढ़ें और प्रमाणित हों", "ಬೆಳೆಯಿರಿ ಮತ್ತು ಪ್ರಮಾಣೀಕರಿಸಿ"],
     "Follow prerequisite-ordered free roadmaps and earn a tamper-proof blinded HMAC-SHA256 credential.": [
@@ -83,7 +95,7 @@
     ],
     "For Students & Freshers": ["छात्रों और फ्रेशर्स के लिए", "ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಫ್ರೆಶರ್‌ಗಳಿಗೆ"],
     "For Employers & Recruiters": ["नियोक्ताओं और रिक्रूटर्स के लिए", "ಉದ್ಯೋಗದಾತರು ಮತ್ತು ನೇಮಕಾತಿದಾರರಿಗೆ"],
-    "Get hired for what you can do — not your college tag.": ["अपने कॉलेज टैग के लिए नहीं — अपनी योग्यता के लिए चुने जाएँ।", "ನಿಮ್ಮ ಕಾಲೇಜು ಟ್ಯಾಗ್‌ಗಾಗಿ ಅಲ್ಲ — ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಕ್ಕಾಗಿ ಆಯ್ಕೆಯಾಗಿ."],
+    "Get hired for what you can do, not your college tag.": ["अपने कॉलेज टैग के लिए नहीं - अपनी योग्यता के लिए चुने जाएँ।", "ನಿಮ್ಮ ಕಾಲೇಜು ಟ್ಯಾಗ್‌ಗಾಗಿ ಅಲ್ಲ - ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಕ್ಕಾಗಿ ಆಯ್ಕೆಯಾಗಿ."],
     "Discover overlooked talent with verified skill proof.": ["सत्यापित कौशल प्रमाण के साथ अनदेखी प्रतिभा खोजें।", "ದೃಢೀಕೃತ ಕೌಶಲ್ಯ ಪುರಾವೆಯೊಂದಿಗೆ ಕಡೆಗಣಿಸಲ್ಪಟ್ಟ ಪ್ರತಿಭೆಯನ್ನು ಹುಡುಕಿ."],
     "Demonstrate real skill in English, Hindi (हिन्दी), or Kannada (ಕನ್ನಡ).": [
       "अंग्रेज़ी, हिन्दी या कन्नड़ में अपना वास्तविक कौशल दिखाएँ।",
@@ -161,9 +173,9 @@
     "Generate Reset Code": ["रीसेट कोड बनाएँ", "ರೀಸೆಟ್ ಕೋಡ್ ರಚಿಸಿ"],
     "6-Digit Reset Code": ["6-अंकीय रीसेट कोड", "6-ಅಂಕಿಯ ರೀಸೆಟ್ ಕೋಡ್"],
     "Update Password": ["पासवर्ड अपडेट करें", "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ"],
-    "No SMTP email server is configured in this offline build — requesting a reset generates a hashed 6-digit demo code in SQLite and displays it here so you can test password reset end-to-end.": [
-      "इस ऑफ़लाइन बिल्ड में SMTP ईमेल सर्वर कॉन्फ़िगर नहीं है — रीसेट अनुरोध पर SQLite में हैश किया गया 6-अंकीय डेमो कोड बनता है और यहाँ दिखता है।",
-      "ಈ ಆಫ್‌ಲೈನ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ SMTP ಇಮೇಲ್ ಸರ್ವರ್ ಇಲ್ಲ — ರೀಸೆಟ್ ವಿನಂತಿಸಿದಾಗ SQLite ನಲ್ಲಿ ಹ್ಯಾಶ್ ಮಾಡಿದ 6-ಅಂಕಿಯ ಡೆಮೊ ಕೋಡ್ ರಚಿಸಿ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.",
+    "No SMTP email server is configured in this offline build, so requesting a reset generates a hashed 6-digit demo code in SQLite and displays it here so you can test password reset end-to-end.": [
+      "इस ऑफ़लाइन बिल्ड में SMTP ईमेल सर्वर कॉन्फ़िगर नहीं है - रीसेट अनुरोध पर SQLite में हैश किया गया 6-अंकीय डेमो कोड बनता है और यहाँ दिखता है।",
+      "ಈ ಆಫ್‌ಲೈನ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ SMTP ಇಮೇಲ್ ಸರ್ವರ್ ಇಲ್ಲ - ರೀಸೆಟ್ ವಿನಂತಿಸಿದಾಗ SQLite ನಲ್ಲಿ ಹ್ಯಾಶ್ ಮಾಡಿದ 6-ಅಂಕಿಯ ಡೆಮೊ ಕೋಡ್ ರಚಿಸಿ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.",
     ],
 
     // --- Student Dashboard ---
@@ -193,7 +205,7 @@
     "Certifications (one per line)": ["प्रमाणपत्र (प्रति पंक्ति एक)", "ಪ್ರಮಾಣಪತ್ರಗಳು (ಸಾಲಿಗೆ ಒಂದು)"],
     "Achievements (one per line)": ["उपलब्धियाँ (प्रति पंक्ति एक)", "ಸಾಧನೆಗಳು (ಸಾಲಿಗೆ ಒಂದು)"],
     "Save Profile Changes": ["प्रोफ़ाइल सहेजें", "ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ"],
-    "My Skills — Self-Reported vs. Assessment-Verified": ["मेरे कौशल — स्व-घोषित बनाम सत्यापित", "ನನ್ನ ಕೌಶಲ್ಯಗಳು — ಸ್ವಯಂ-ವರದಿ vs ದೃಢೀಕೃತ"],
+    "My Skills - Self-Reported vs. Assessment-Verified": ["मेरे कौशल - स्व-घोषित बनाम सत्यापित", "ನನ್ನ ಕೌಶಲ್ಯಗಳು - ಸ್ವಯಂ-ವರದಿ vs ದೃಢೀಕೃತ"],
     "Employers clearly see verified task proof separated from self-reported claims.": [
       "नियोक्ता स्व-दावों से अलग सत्यापित कार्य प्रमाण स्पष्ट रूप से देखते हैं।",
       "ಉದ್ಯೋಗದಾತರು ಸ್ವಯಂ-ದಾವೆಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾದ ದೃಢೀಕೃತ ಕಾರ್ಯ ಪುರಾವೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ನೋಡುತ್ತಾರೆ.",
@@ -216,7 +228,7 @@
     "Issue My Blind Credential": ["मेरा निष्पक्ष प्रमाणपत्र बनाएँ", "ನನ್ನ ಬ್ಲೈಂಡ್ ಪ್ರಮಾಣಪತ್ರ ನೀಡಿ"],
     "Skill Gaps vs. Target Role": ["लक्षित भूमिका बनाम कौशल अंतर", "ಗುರಿ ಹುದ್ದೆ vs ಕೌಶಲ್ಯ ಅಂತರ"],
     "Recommended Roadmap & Milestones": ["अनुशंसित रोडमैप और पड़ाव", "ಶಿಫಾರಸು ಮಾಡಿದ ರೋಡ್‌ಮ್ಯಾಪ್ ಮತ್ತು ಮೈಲಿಗಲ್ಲುಗಳು"],
-    "Check off completed items — saved persistently to your account.": ["पूर्ण आइटम चिह्नित करें — आपके खाते में स्थायी रूप से सहेजे जाएँगे।", "ಪೂರ್ಣಗೊಂಡ ಅಂಶಗಳನ್ನು ಗುರುತಿಸಿ — ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಶಾಶ್ವತವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ."],
+    "Check off completed items (saved persistently to your account).": ["पूर्ण आइटम चिह्नित करें (आपके खाते में स्थायी रूप से सहेजे जाएँगे).", "ಪೂರ್ಣಗೊಂಡ ಅಂಶಗಳನ್ನು ಗುರುತಿಸಿ (ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಶಾಶ್ವತವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ)."],
     "Active Employer Opportunities": ["सक्रिय नियोक्ता अवसर", "ಸಕ್ರಿಯ ಉದ್ಯೋಗದಾತ ಅವಕಾಶಗಳು"],
     "Matched against your verified skills · One-click apply with duplicate prevention.": ["आपके सत्यापित कौशल से मिलान · डुप्लिकेट रोकथाम के साथ एक-क्लिक आवेदन।", "ನಿಮ್ಮ ದೃಢೀಕೃತ ಕೌಶಲ್ಯಗಳೊಂದಿಗೆ ಹೊಂದಾಣಿಕೆ · ನಕಲಿ ಅರ್ಜಿ ತಡೆಯೊಂದಿಗೆ ಒಂದು-ಕ್ಲಿಕ್ ಅರ್ಜಿ."],
     "Apply Now": ["अभी आवेदन करें", "ಈಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"],
@@ -285,7 +297,7 @@
     "Remove": ["हटाएँ", "ತೆಗೆಯಿರಿ"],
     "Side-by-Side Candidate Comparison": ["उम्मीदवारों की आमने-सामने तुलना", "ಅಭ್ಯರ್ಥಿಗಳ ಪಕ್ಕ-ಪಕ್ಕದ ಹೋಲಿಕೆ"],
     "Close": ["बंद करें", "ಮುಚ್ಚಿ"],
-    "Incoming Applications — Update Status & Send Feedback": ["प्राप्त आवेदन — स्थिति अपडेट करें और फ़ीडबैक भेजें", "ಬಂದಿರುವ ಅರ್ಜಿಗಳು — ಸ್ಥಿತಿ ನವೀಕರಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ"],
+    "Incoming Applications - Update Status & Send Feedback": ["प्राप्त आवेदन - स्थिति अपडेट करें और फ़ीडबैक भेजें", "ಬಂದಿರುವ ಅರ್ಜಿಗಳು - ಸ್ಥಿತಿ ನವೀಕರಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ"],
     "Cover Note": ["कवर नोट", "ಕವರ್ ನೋಟ್"],
     "Feedback & Save": ["फ़ीडबैक व सहेजें", "ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ಉಳಿಸಿ"],
     "Save": ["सहेजें", "ಉಳಿಸಿ"],
@@ -300,9 +312,9 @@
     // --- 5-Module Lab Views ---
     "Don’t screen degrees. Reveal ability.": ["डिग्री से चयन न करें। योग्यता उजागर करें।", "ಪದವಿಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಬೇಡಿ. ಸಾಮರ್ಥ್ಯವನ್ನು ಬಹಿರಂಗಪಡಿಸಿ."],
     "Don't screen degrees. Reveal ability.": ["डिग्री से चयन न करें। योग्यता उजागर करें।", "ಪದವಿಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಬೇಡಿ. ಸಾಮರ್ಥ್ಯವನ್ನು ಬಹಿರಂಗಪಡಿಸಿ."],
-    "SkillProof replaces college-tier and marks filters with adaptive tasks, blind EN / HI / KN scoring, low-data roadmaps, and tamper-proof credentials — working 100% offline.": [
-      "SkillProof कॉलेज-टियर और अंक फ़िल्टर को अनुकूली कार्यों, निष्पक्ष EN / HI / KN स्कोरिंग, कम-डेटा रोडमैप और छेड़छाड़-रोधी प्रमाणपत्रों से बदलता है — 100% ऑफ़लाइन।",
-      "SkillProof ಕಾಲೇಜು-ಟೈಯರ್ ಮತ್ತು ಅಂಕ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಹೊಂದಿಕೊಳ್ಳುವ ಕಾರ್ಯಗಳು, ನಿಷ್ಪಕ್ಷಪಾತ EN / HI / KN ಸ್ಕೋರಿಂಗ್, ಕಡಿಮೆ-ಡೇಟಾ ರೋಡ್‌ಮ್ಯಾಪ್ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರಗಳಿಂದ ಬದಲಾಯಿಸುತ್ತದೆ — 100% ಆಫ್‌ಲೈನ್.",
+    "SkillProof replaces college-tier and marks filters with adaptive tasks, blind EN / HI / KN scoring, low-data roadmaps, and tamper-proof credentials - working 100% offline.": [
+      "SkillProof कॉलेज-टियर और अंक फ़िल्टर को अनुकूली कार्यों, निष्पक्ष EN / HI / KN स्कोरिंग, कम-डेटा रोडमैप और छेड़छाड़-रोधी प्रमाणपत्रों से बदलता है - 100% ऑफ़लाइन।",
+      "SkillProof ಕಾಲೇಜು-ಟೈಯರ್ ಮತ್ತು ಅಂಕ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಹೊಂದಿಕೊಳ್ಳುವ ಕಾರ್ಯಗಳು, ನಿಷ್ಪಕ್ಷಪಾತ EN / HI / KN ಸ್ಕೋರಿಂಗ್, ಕಡಿಮೆ-ಡೇಟಾ ರೋಡ್‌ಮ್ಯಾಪ್ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರಗಳಿಂದ ಬದಲಾಯಿಸುತ್ತದೆ - 100% ಆಫ್‌ಲೈನ್.",
     ],
     "bias variance": ["पक्षपात विचरण", "ಪಕ್ಷಪಾತ ವ್ಯತ್ಯಾಸ"],
     "blind rubric": ["निष्पक्ष रूब्रिक", "ನಿಷ್ಪಕ್ಷಪಾತ ರೂಬ್ರಿಕ್"],
@@ -334,7 +346,7 @@
     "Integrity & Anti-Cheat Badge": ["अखंडता और एंटी-चीट बैज", "ಸಮಗ್ರತೆ ಮತ್ತು ಆಂಟಿ-ಚೀಟ್ ಬ್ಯಾಡ್ಜ್"],
     "Speed <3s · Memorised wording · Claimed vs. proven gap": ["गति <3s · रटे शब्द · दावा बनाम प्रमाण अंतर", "ವೇಗ <3s · ಕಂಠಪಾಠ ಪದಗಳು · ದಾವೆ vs ಪುರಾವೆ ಅಂತರ"],
     "VERIFIED": ["सत्यापित", "ದೃಢೀಕೃತ"],
-    "Ready — signals update automatically as you answer quiz items and open prompts.": ["तैयार — उत्तर देते ही संकेत स्वतः अपडेट होंगे।", "ಸಿದ್ಧ — ಉತ್ತರಿಸುತ್ತಿದ್ದಂತೆ ಸಂಕೇತಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತವೆ."],
+    "Ready - signals update automatically as you answer quiz items and open prompts.": ["तैयार - उत्तर देते ही संकेत स्वतः अपडेट होंगे।", "ಸಿದ್ಧ - ಉತ್ತರಿಸುತ್ತಿದ್ದಂತೆ ಸಂಕೇತಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತವೆ."],
     "Claimed vs. Proven Skills": ["दावा किए गए बनाम सिद्ध कौशल", "ದಾವೆ ಮಾಡಿದ vs ಸಾಬೀತಾದ ಕೌಶಲ್ಯಗಳು"],
     "Self-claims never override observed task evidence": ["स्व-दावे कभी भी कार्य प्रमाण से ऊपर नहीं होते", "ಸ್ವಯಂ-ದಾವೆಗಳು ಕಾರ್ಯ ಪುರಾವೆಯನ್ನು ಮೀರುವುದಿಲ್ಲ"],
     "Skill": ["कौशल", "ಕೌಶಲ್ಯ"],
@@ -353,9 +365,9 @@
     "Week-by-Week Free Resource Plan": ["सप्ताह-दर-सप्ताह निःशुल्क संसाधन योजना", "ವಾರ-ವಾರು ಉಚಿತ ಸಂಪನ್ಮೂಲ ಯೋಜನೆ"],
     "Packed strictly within weekly hours available · Zero paid courses": ["साप्ताहिक उपलब्ध समय के भीतर · शून्य सशुल्क पाठ्यक्रम", "ವಾರದ ಲಭ್ಯ ಸಮಯದೊಳಗೆ · ಶೂನ್ಯ ಪಾವತಿಸಿದ ಕೋರ್ಸ್‌ಗಳು"],
     "Portable Blind Credential & Live Tamper Verifier": ["पोर्टेबल निष्पक्ष प्रमाणपत्र और लाइव सत्यापनकर्ता", "ಪೋರ್ಟಬಲ್ ಬ್ಲೈಂಡ್ ಪ್ರಮಾಣಪತ್ರ ಮತ್ತು ಲೈವ್ ಪರಿಶೀಲಕ"],
-    "Cryptographically signed with HMAC-SHA256. Omits college name, college tier, marks, gender, and home language — changing even 1 character breaks verification.": [
-      "HMAC-SHA256 द्वारा क्रिप्टोग्राफ़िक रूप से हस्ताक्षरित। कॉलेज, टियर, अंक, लिंग व मातृभाषा बाहर रखे जाते हैं — 1 अक्षर बदलने पर सत्यापन विफल हो जाता है।",
-      "HMAC-SHA256 ಮೂಲಕ ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಸಹಿ ಮಾಡಲಾಗಿದೆ. ಕಾಲೇಜು, ಟೈಯರ್, ಅಂಕಗಳು, ಲಿಂಗ ಮತ್ತು ಮಾತೃಭಾಷೆಯನ್ನು ಬಿಡಲಾಗಿದೆ — 1 ಅಕ್ಷರ ಬದಲಾದರೂ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗುತ್ತದೆ.",
+    "Cryptographically signed with HMAC-SHA256. Omits college name, college tier, marks, gender, and home language - changing even 1 character breaks verification.": [
+      "HMAC-SHA256 द्वारा क्रिप्टोग्राफ़िक रूप से हस्ताक्षरित। कॉलेज, टियर, अंक, लिंग व मातृभाषा बाहर रखे जाते हैं - 1 अक्षर बदलने पर सत्यापन विफल हो जाता है।",
+      "HMAC-SHA256 ಮೂಲಕ ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಸಹಿ ಮಾಡಲಾಗಿದೆ. ಕಾಲೇಜು, ಟೈಯರ್, ಅಂಕಗಳು, ಲಿಂಗ ಮತ್ತು ಮಾತೃಭಾಷೆಯನ್ನು ಬಿಡಲಾಗಿದೆ - 1 ಅಕ್ಷರ ಬದಲಾದರೂ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗುತ್ತದೆ.",
     ],
     "Issue Signed Credential": ["हस्ताक्षरित प्रमाणपत्र बनाएँ", "ಸಹಿ ಮಾಡಿದ ಪ್ರಮಾಣಪತ್ರ ನೀಡಿ"],
     "Copy JSON": ["JSON कॉपी करें", "JSON ನಕಲಿಸಿ"],
@@ -367,7 +379,7 @@
     "No skills signed yet": ["अभी कोई कौशल हस्ताक्षरित नहीं", "ಇನ್ನೂ ಯಾವುದೇ ಕೌಶಲ್ಯ ಸಹಿ ಮಾಡಲಾಗಿಲ್ಲ"],
     "Signed Credential JSON": ["हस्ताक्षरित प्रमाणपत्र JSON", "ಸಹಿ ಮಾಡಿದ ಪ್ರಮಾಣಪತ್ರ JSON"],
     "Live Signature Verifier": ["लाइव हस्ताक्षर सत्यापनकर्ता", "ಲೈವ್ ಸಹಿ ಪರಿಶೀಲಕ"],
-    "Paste any SkillProof JSON credential — even a 1-character change triggers TAMPERED.": ["कोई भी SkillProof JSON पेस्ट करें — 1 अक्षर बदलने पर भी TAMPERED चेतावनी।", "ಯಾವುದೇ SkillProof JSON ಅಂಟಿಸಿ — 1 ಅಕ್ಷರ ಬದಲಾದರೂ TAMPERED ಎಚ್ಚರಿಕೆ."],
+    "Paste any SkillProof JSON credential. Even a 1-character change triggers TAMPERED.": ["कोई भी SkillProof JSON पेस्ट करें - 1 अक्षर बदलने पर भी TAMPERED चेतावनी।", "ಯಾವುದೇ SkillProof JSON ಅಂಟಿಸಿ - 1 ಅಕ್ಷರ ಬದಲಾದರೂ TAMPERED ಎಚ್ಚರಿಕೆ."],
     "Awaiting Input": ["इनपुट की प्रतीक्षा", "ಇನ್‌ಪುಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ"],
     "Credential JSON to Verify": ["सत्यापित करने के लिए JSON", "ಪರಿಶೀಲಿಸಲು JSON ಪ್ರಮಾಣಪತ್ರ"],
     "Verify Signature": ["हस्ताक्षर सत्यापित करें", "ಸಹಿ ಪರಿಶೀಲಿಸಿ"],
@@ -391,7 +403,7 @@
     "Run Live Fairness Audit": ["लाइव निष्पक्षता ऑडिट चलाएँ", "ಲೈವ್ ನ್ಯಾಯಸಮ್ಮತತೆ ಆಡಿಟ್ ನಡೆಸಿ"],
     "⬇ Download Audit CSV": ["⬇ ऑडिट CSV डाउनलोड करें", "⬇ ಆಡಿಟ್ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"],
     "Unproven Talent Quadrant · All 120 Learners (Marks % vs. Proven Ability θ)": ["अप्रमाणित प्रतिभा चतुर्थांश · सभी 120 शिक्षार्थी (अंक % बनाम योग्यता θ)", "ಅಪ್ರಮಾಣಿತ ಪ್ರತಿಭೆ ಚತುರ್ಥಾಂಶ · ಎಲ್ಲಾ 120 ಕಲಿಯುವವರು (ಅಂಕ % vs ಸಾಮರ್ಥ್ಯ θ)"],
-    "Highlights learners with modest marks (<65%) who prove strong task ability (θ > 0) — the exact talent college-tier cutoffs miss.": [
+    "Highlights learners with modest marks (<65%) who prove strong task ability (θ > 0) - the exact talent college-tier cutoffs miss.": [
       "कम अंकों (<65%) वाले उन शिक्षार्थियों को दर्शाता है जो मजबूत कार्य योग्यता (θ > 0) सिद्ध करते हैं।",
       "ಕಡಿಮೆ ಅಂಕಗಳೊಂದಿಗೆ (<65%) ಬಲವಾದ ಕಾರ್ಯ ಸಾಮರ್ಥ್ಯ (θ > 0) ಸಾಬೀತುಪಡಿಸುವ ಕಲಿಯುವವರನ್ನು ತೋರಿಸುತ್ತದೆ.",
     ],
@@ -416,11 +428,11 @@
     "Interview stage": ["साक्षात्कार चरण", "ಸಂದರ್ಶನ ಹಂತ"],
     "Selected": ["चयनित", "ಆಯ್ಕೆಯಾಗಿದೆ"],
     "Not selected": ["अचयनित", "ಆಯ್ಕೆಯಾಗಿಲ್ಲ"],
-    "P1 — Database index (for a shop owner)": ["P1 — डेटाबेस इंडेक्स (दुकानदार के लिए)", "P1 — ಡೇಟಾಬೇಸ್ ಇಂಡೆಕ್ಸ್ (ಅಂಗಡಿಯವರಿಗೆ)"],
-    "P1 — Database index (shop owner)": ["P1 — डेटाबेस इंडेक्स (दुकानदार)", "P1 — ಡೇಟಾಬೇಸ್ ಇಂಡೆಕ್ಸ್ (ಅಂಗಡಿಯವರು)"],
-    "P2 — Sales dropped 20% case": ["P2 — बिक्री 20% गिरने का केस", "P2 — ಮಾರಾಟ 20% ಕುಸಿತದ ಕೇಸ್"],
-    "P3 — Project, your part & bug": ["P3 — प्रोजेक्ट, आपका हिस्सा व बग", "P3 — ಪ್ರಾಜೆಕ್ಟ್, ನಿಮ್ಮ ಭಾಗ ಮತ್ತು ದೋಷ"],
-    "P3 — Project, your part & what went wrong": ["P3 — प्रोजेक्ट, आपका हिस्सा और क्या गड़बड़ हुई", "P3 — ಪ್ರಾಜೆಕ್ಟ್, ನಿಮ್ಮ ಭಾಗ ಮತ್ತು ಏನು ತಪ್ಪಾಯಿತು"],
+    "P1 - Database index (for a shop owner)": ["P1 - डेटाबेस इंडेक्स (दुकानदार के लिए)", "P1 - ಡೇಟಾಬೇಸ್ ಇಂಡೆಕ್ಸ್ (ಅಂಗಡಿಯವರಿಗೆ)"],
+    "P1 - Database index (shop owner)": ["P1 - डेटाबेस इंडेक्स (दुकानदार)", "P1 - ಡೇಟಾಬೇಸ್ ಇಂಡೆಕ್ಸ್ (ಅಂಗಡಿಯವರು)"],
+    "P2 - Sales dropped 20% case": ["P2 - बिक्री 20% गिरने का केस", "P2 - ಮಾರಾಟ 20% ಕುಸಿತದ ಕೇಸ್"],
+    "P3 - Project, your part & bug": ["P3 - प्रोजेक्ट, आपका हिस्सा व बग", "P3 - ಪ್ರಾಜೆಕ್ಟ್, ನಿಮ್ಮ ಭಾಗ ಮತ್ತು ದೋಷ"],
+    "P3 - Project, your part & what went wrong": ["P3 - प्रोजेक्ट, आपका हिस्सा और क्या गड़बड़ हुई", "P3 - ಪ್ರಾಜೆಕ್ಟ್, ನಿಮ್ಮ ಭಾಗ ಮತ್ತು ಏನು ತಪ್ಪಾಯಿತು"],
     "Submit Answer →": ["उत्तर जमा करें →", "ಉತ್ತರ ಸಲ್ಲಿಸಿ →"],
     "⚡ Submit Fast (1.2s test)": ["⚡ तेज़ जमा करें (1.2s परीक्षण)", "⚡ ವೇಗವಾಗಿ ಸಲ್ಲಿಸಿ (1.2s ಪರೀಕ್ಷೆ)"],
     "Retake Challenge": ["चुनौती फिर से दें", "ಸವಾಲನ್ನು ಮತ್ತೆ ತೆಗೆದುಕೊಳ್ಳಿ"],
@@ -461,9 +473,9 @@
       "आशा (F, टियर 3, KN), कुणाल (M, टियर 1, EN), इमरान (M, टियर 3, HI), नेहा (F, टियर 2, EN) के समान उत्तर।",
       "ಆಶಾ (F, ಟೈಯರ್ 3, KN), ಕುನಾಲ್ (M, ಟೈಯರ್ 1, EN), ಇಮ್ರಾನ್ (M, ಟೈಯರ್ 3, HI), ನೇಹಾ (F, ಟೈಯರ್ 2, EN) ರ ಒಂದೇ ಉತ್ತರಗಳು.",
     ],
-    "Live comparison across English, Hindi (हिन्दी), and Kannada (ಕನ್ನಡ) — click any row to view rubric reasoning.": [
-      "अंग्रेज़ी, हिन्दी और कन्नड़ में लाइव तुलना — रूब्रिक तर्क देखने के लिए किसी पंक्ति पर क्लिक करें।",
-      "ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಲೈವ್ ಹೋಲಿಕೆ — ರೂಬ್ರಿಕ್ ತರ್ಕ ನೋಡಲು ಯಾವುದೇ ಸಾಲನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+    "Live comparison across English, Hindi (हिन्दी), and Kannada (ಕನ್ನಡ). Click any row to view rubric reasoning.": [
+      "अंग्रेज़ी, हिन्दी और कन्नड़ में लाइव तुलना - रूब्रिक तर्क देखने के लिए किसी पंक्ति पर क्लिक करें।",
+      "ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಲೈವ್ ಹೋಲಿಕೆ - ರೂಬ್ರಿಕ್ ತರ್ಕ ನೋಡಲು ಯಾವುದೇ ಸಾಲನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     ],
     "Projects (one per line:": ["प्रोजेक्ट (प्रति पंक्ति एक:", "ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು (ಸಾಲಿಗೆ ಒಂದು:"],
     "Required Skills (": ["आवश्यक कौशल (", "ಅಗತ್ಯವಿರುವ ಕೌಶಲ್ಯಗಳು ("],
@@ -491,7 +503,7 @@
     ],
     "Explore 5-Module Lab": ["5-मॉड्यूल लैब देखें", "5-ಮಾಡ್ಯೂಲ್ ಲ್ಯಾಬ್ ನೋಡಿ"],
     "From unproven student to verified hire in four steps.": ["चार चरणों में अप्रमाणित छात्र से सत्यापित नियुक्ति तक।", "ನಾಲ್ಕು ಹಂತಗಳಲ್ಲಿ ಅಪ್ರಮಾಣಿತ ವಿದ್ಯಾರ್ಥಿಯಿಂದ ದೃಢೀಕೃತ ನೇಮಕಾತಿಯವರೆಗೆ."],
-    "Ready to prove ability — or discover it?": ["योग्यता साबित करने — या खोजने के लिए तैयार?", "ಸಾಮರ್ಥ್ಯ ಸಾಬೀತುಪಡಿಸಲು — ಅಥವಾ ಹುಡುಕಲು ಸಿದ್ಧರಿದ್ದೀರಾ?"],
+    "Ready to prove ability, or discover it?": ["योग्यता साबित करने - या खोजने के लिए तैयार?", "ಸಾಮರ್ಥ್ಯ ಸಾಬೀತುಪಡಿಸಲು - ಅಥವಾ ಹುಡುಕಲು ಸಿದ್ಧರಿದ್ದೀರಾ?"],
     "Launch Student Portal": ["छात्र पोर्टल खोलें", "ವಿದ್ಯಾರ್ಥಿ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ"],
     "Recruiter Sign In": ["रिक्रूटर साइन इन", "ನೇಮಕಾತಿದಾರರ ಸೈನ್ ಇನ್"],
     "Ability shouldn’t wait on a college brand.": ["योग्यता को कॉलेज ब्रांड की प्रतीक्षा नहीं करनी चाहिए।", "ಸಾಮರ್ಥ್ಯವು ಕಾಲೇಜು ಬ್ರ್ಯಾಂಡ್‌ಗಾಗಿ ಕಾಯಬಾರದು."],
@@ -502,9 +514,9 @@
   const PH_DICT = {
     "you@example.com": ["आप@उदाहरण.com", "you@example.com"],
     "Enter password": ["पासवर्ड दर्ज करें", "ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ"],
-    "Explain in your own words — reasoning matters, not accent or length...": [
-      "अपने शब्दों में समझाएँ — तर्क मायने रखता है, भाषा या लंबाई नहीं...",
-      "ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ವಿವರಿಸಿ — ತರ್ಕ ಮುಖ್ಯ, ಭಾಷೆ ಅಥವಾ ಉದ್ದವಲ್ಲ...",
+    "Explain in your own words: reasoning matters, not accent or length...": [
+      "अपने शब्दों में समझाएँ - तर्क मायने रखता है, भाषा या लंबाई नहीं...",
+      "ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ವಿವರಿಸಿ - ತರ್ಕ ಮುಖ್ಯ, ಭಾಷೆ ಅಥವಾ ಉದ್ದವಲ್ಲ...",
     ],
     "Explain in English, Hindi, or Kannada...": [
       "अंग्रेज़ी, हिन्दी या कन्नड़ में समझाएँ...",
@@ -550,7 +562,7 @@
     [/^(\d+)% acc$/, (m, p) => [`${p}% सटीकता`, `${p}% ನಿಖರತೆ`]],
     [/^(\d+) project\(s\)$/, (m, n) => [`${n} प्रोजेक्ट`, `${n} ಪ್ರಾಜೆಕ್ಟ್`]],
     [/^(\d+) opening(s)?$/, (m, n) => [`${n} पद`, `${n} ಹುದ್ದೆ`]],
-    [/^Level (\d+) \/ 4 — (.+)$/, (m, l, lbl) => [`स्तर ${l} / 4 — ${lbl}`, `ಮಟ್ಟ ${l} / 4 — ${lbl}`]],
+    [/^Level (\d+) \/ 4 - (.+)$/, (m, l, lbl) => [`स्तर ${l} / 4 - ${lbl}`, `ಮಟ್ಟ ${l} / 4 - ${lbl}`]],
     [/^(\d+) Learners · (\d+) Items · Offline Ready$/, (m, a, b) => [`${a} शिक्षार्थी · ${b} प्रश्न · ऑफ़लाइन तैयार`, `${a} ಕಲಿಯುವವರು · ${b} ಪ್ರಶ್ನೆಗಳು · ಆಫ್‌ಲೈನ್ ಸಿದ್ಧ`]],
     [/^PASS · 0\.00 Variance$/, () => ["पास · 0.00 विचरण", "ಪಾಸ್ · 0.00 ವ್ಯತ್ಯಾಸ"]],
   ];
@@ -641,7 +653,7 @@
     const scope = meta.tier === "core"
       ? "core navigation, landing, auth, dashboard tabs, CTAs & statuses"
       : "essential navigation, hero, auth & key labels";
-    banner.textContent = `${meta.native} (${meta.name}) active — ${scope} translated${meta.dir === "rtl" ? " (RTL layout enabled)" : ""}. Remaining labels & calibrated 0–4 open-answer scoring stay in English/Hindi/Kannada (no fake scoring claimed).`;
+    banner.textContent = `${meta.native} (${meta.name}) active - ${scope} translated${meta.dir === "rtl" ? " (RTL layout enabled)" : ""}. Remaining labels & calibrated 0–4 open-answer scoring stay in English/Hindi/Kannada (no fake scoring claimed).`;
     banner.classList.remove("hidden");
   }
 
@@ -679,7 +691,7 @@
     sel.innerHTML = groups
       .map(([label, pred]) => {
         const opts = INDIA_PACK.LANGUAGES.filter(pred)
-          .map((l) => `<option value="${l.code}">${l.native} (${l.name})</option>`)
+          .map((l) => `<option value="${l.code}">${l.native === l.name ? l.name : `${l.native} (${l.name})`}</option>`)
           .join("");
         return `<optgroup label="${label}">${opts}</optgroup>`;
       })
