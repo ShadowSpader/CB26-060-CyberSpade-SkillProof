@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -54,6 +55,16 @@ app = FastAPI(
     description="Blind, multilingual, prerequisite-aware skill verification & hiring platform (CodeBharat 2026 PS3).",
     version="2.0.0",
     lifespan=lifespan,
+)
+
+# Enable CORS so mobile / LAN clients can call /api/* directly over Wi-Fi/hotspot.
+# Keep allow_credentials=False when allow_origins=["*"] (Bearer tokens work via Authorization header).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
