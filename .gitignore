@@ -64,6 +64,11 @@ coverage.xml
 *.swp
 *.swo
 
+# Local SQLite database runtime files
+*.db
+*.db-wal
+*.db-shm
+
 # OS files
 .DS_Store
 Thumbs.db

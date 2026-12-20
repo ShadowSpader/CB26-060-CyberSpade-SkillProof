@@ -7,15 +7,18 @@ Run locally with:
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from auth import get_optional_user
 from credentials import issue_credential, verify_credential
+from db import init_db, upsert_verified_skills_and_record
 from engine import (
     LEVEL_DESCRIPTIONS,
     LEVEL_LABELS,
@@ -25,6 +28,7 @@ from engine import (
     compute_baseline_profile,
     discover_learners,
     evaluate_anti_cheat_summary,
+    get_learner_any,
     get_session,
     load_datasets,
     record_open_answer_in_session,
@@ -32,18 +36,28 @@ from engine import (
     start_adaptive_session,
     submit_adaptive_answer,
 )
-from fairness_audit import audit_to_csv, run_fairness_audit
+from fairness_audit import audit_to_csv, compute_cohort_hidden_talent, run_fairness_audit
+from portal_routes import portal_router
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title="SkillProof API",
-    description="Blind, multilingual, prerequisite-aware skill verification platform (CodeBharat 2026 PS3).",
-    version="1.0.0",
+    description="Blind, multilingual, prerequisite-aware skill verification & hiring platform (CodeBharat 2026 PS3).",
+    version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(portal_router)
 
 
 # ---------------------------------------------------------------------------
@@ -156,6 +170,9 @@ def get_meta() -> dict[str, Any]:
             {"code": "hi", "label": "हिन्दी (Hindi)", "speech_locale": "hi-IN"},
             {"code": "kn", "label": "ಕನ್ನಡ (Kannada)", "speech_locale": "kn-IN"},
         ],
+        "cohort_insights": {
+            k: v for k, v in compute_cohort_hidden_talent().items() if k != "points"
+        },
     }
 
 
@@ -191,10 +208,24 @@ def list_learners(blind: bool = Query(default=False)) -> dict[str, Any]:
     return {"count": len(out), "blind": blind, "learners": out}
 
 
+def _check_assessment_rbac(learner_id: str, user: dict[str, Any] | None) -> None:
+    """Block employers from editing any student assessment records; students only submit for themselves."""
+    if user and user["role"] == "employer":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied: Employers cannot start or modify student assessment records.",
+        )
+    if user and user["role"] == "student" and user.get("learner_id") and learner_id != user["learner_id"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied: You can only complete assessments for your own student account.",
+        )
+
+
 @app.get("/api/learners/{learner_id}")
 def get_learner_detail(learner_id: str, session_id: str | None = None, blind: bool = False) -> dict[str, Any]:
     ds = load_datasets()
-    learner = ds["learners_map"].get(learner_id)
+    learner = get_learner_any(learner_id)
     if not learner:
         raise HTTPException(status_code=404, detail=f"Learner '{learner_id}' not found.")
     session = get_session(session_id)
@@ -228,7 +259,11 @@ def get_learner_detail(learner_id: str, session_id: str | None = None, blind: bo
 # ---------------------------------------------------------------------------
 
 @app.post("/api/assess/start")
-def assess_start(req: StartAssessRequest) -> dict[str, Any]:
+def assess_start(
+    req: StartAssessRequest,
+    user: dict[str, Any] | None = Depends(get_optional_user),
+) -> dict[str, Any]:
+    _check_assessment_rbac(req.learner_id, user)
     try:
         return start_adaptive_session(
             learner_id=req.learner_id,
@@ -240,9 +275,15 @@ def assess_start(req: StartAssessRequest) -> dict[str, Any]:
 
 
 @app.post("/api/assess/next")
-def assess_next(req: NextAssessRequest) -> dict[str, Any]:
+def assess_next(
+    req: NextAssessRequest,
+    user: dict[str, Any] | None = Depends(get_optional_user),
+) -> dict[str, Any]:
+    session = get_session(req.session_id)
+    if session:
+        _check_assessment_rbac(session["learner_id"], user)
     try:
-        return submit_adaptive_answer(
+        res = submit_adaptive_answer(
             session_id=req.session_id,
             item_id=req.item_id,
             answer=req.answer,
@@ -251,22 +292,72 @@ def assess_next(req: NextAssessRequest) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    # Persist completed adaptive quiz results into shared SQLite DB for Student & Employer portals.
+    if res.get("completed"):
+        ses = get_session(req.session_id)
+        if ses:
+            upsert_verified_skills_and_record(
+                learner_id=ses["learner_id"],
+                kind="adaptive_quiz",
+                language=ses["language"],
+                level=int(res["current_level_estimate"]),
+                level_label=str(res["current_level_label"]),
+                theta=float(res["theta"]),
+                anti_cheat_status=str(res["anti_cheat"]["status"]),
+                anti_cheat_signals=res["anti_cheat"].get("signals", []),
+                skill_updates=ses.get("skill_updates", {}),
+                session_id=req.session_id,
+                correct_count=int(res.get("correct_count", 0)),
+                total_questions=int(res["total_questions"]),
+            )
+    return res
+
 
 @app.post("/api/assess/open")
-def assess_open(req: OpenAssessRequest) -> dict[str, Any]:
+def assess_open(
+    req: OpenAssessRequest,
+    user: dict[str, Any] | None = Depends(get_optional_user),
+) -> dict[str, Any]:
+    _check_assessment_rbac(req.learner_id, user)
     ds = load_datasets()
-    if req.learner_id not in ds["learners_map"]:
+    if not get_learner_any(req.learner_id):
         raise HTTPException(status_code=404, detail=f"Learner '{req.learner_id}' not found.")
     if req.prompt_id not in ds["prompts_map"]:
         raise HTTPException(status_code=400, detail=f"Prompt '{req.prompt_id}' not found. Use P1, P2, or P3.")
     # Note: strictly forwards ONLY answer_text, prompt_id, language to the scorer inside engine.py.
-    return record_open_answer_in_session(
+    res = record_open_answer_in_session(
         session_id=req.session_id,
         learner_id=req.learner_id,
         prompt_id=req.prompt_id,
         answer_text=req.answer_text,
         language=req.language,
     )
+    skill_updates = {
+        m["skill_id"]: {
+            "skill_id": m["skill_id"],
+            "skill": m["skill"],
+            "level": int(res["score_0_to_4"]),
+            "level_label": res["level_label"],
+            "theta": round(-1.1 + 0.72 * int(res["score_0_to_4"]), 3),
+            "evidence_source": "open_answer",
+        }
+        for m in res.get("mapped_skills", [])
+    }
+    upsert_verified_skills_and_record(
+        learner_id=req.learner_id,
+        kind="open_answer",
+        language=str(res["detected_language"]),
+        level=int(res["score_0_to_4"]),
+        level_label=str(res["level_label"]),
+        theta=round(-1.1 + 0.72 * int(res["score_0_to_4"]), 3),
+        anti_cheat_status=str(res["anti_cheat"]["status"]),
+        anti_cheat_signals=res["anti_cheat"].get("signals", []),
+        skill_updates=skill_updates,
+        session_id=req.session_id,
+        prompt_id=res["prompt_id"],
+        reasons=res.get("reasons", []),
+    )
+    return res
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +415,7 @@ def download_roadmap_csv(
 @app.post("/api/credential/issue")
 def api_issue_credential(req: IssueCredentialRequest) -> dict[str, Any]:
     ds = load_datasets()
-    learner = ds["learners_map"].get(req.learner_id)
+    learner = get_learner_any(req.learner_id)
     if not learner:
         raise HTTPException(status_code=404, detail=f"Learner '{req.learner_id}' not found.")
 

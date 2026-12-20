@@ -329,10 +329,33 @@ def _fit_rasch_theta(attempts: list[tuple[float, int]]) -> float:
     return round(theta, 3)
 
 
+def get_learner_any(learner_id: str) -> dict[str, Any] | None:
+    """Resolve learner from mock kit (L001–L120) or registered SQLite student profiles (U001+)."""
+    ds = load_datasets()
+    mock = ds["learners_map"].get(learner_id)
+    if mock:
+        return mock
+    try:
+        from db import load_student_for_engine
+        return load_student_for_engine(learner_id)
+    except Exception:
+        return None
+
+
+def _get_persisted_verified_skills(learner_id: str) -> dict[str, dict[str, Any]]:
+    try:
+        from db import DB_PATH, get_db_verified_skills
+        if not DB_PATH.exists():
+            return {}
+        return get_db_verified_skills(learner_id)
+    except Exception:
+        return {}
+
+
 def compute_baseline_profile(learner_id: str) -> dict[str, Any]:
     """Compute a learner's baseline proven skills strictly from past_attempts + artefacts."""
     ds = load_datasets()
-    learner = ds["learners_map"].get(learner_id)
+    learner = get_learner_any(learner_id)
     if not learner:
         raise ValueError(f"Unknown learner_id: {learner_id}")
 
@@ -505,7 +528,7 @@ def start_adaptive_session(
     total_questions: int = 4,
 ) -> dict[str, Any]:
     ds = load_datasets()
-    learner = ds["learners_map"].get(learner_id)
+    learner = get_learner_any(learner_id)
     if not learner:
         raise ValueError(f"Unknown learner_id: {learner_id}")
 
@@ -562,11 +585,16 @@ def build_claimed_vs_proven(
 ) -> list[dict[str, Any]]:
     """Build side-by-side comparison of claimed skills vs. observed proven levels."""
     ds = load_datasets()
-    learner = ds["learners_map"][learner_id]
+    learner = get_learner_any(learner_id)
+    if not learner:
+        raise ValueError(f"Unknown learner_id: {learner_id}")
     tax_map = ds["taxonomy_map"]
     baseline = compute_baseline_profile(learner_id)
 
     proven_map: dict[str, dict[str, Any]] = {k: dict(v) for k, v in baseline["skills"].items()}
+    for sk_id, info in _get_persisted_verified_skills(learner_id).items():
+        if sk_id not in proven_map or info["level"] >= proven_map[sk_id]["level"]:
+            proven_map[sk_id] = dict(info)
 
     if session:
         for sk_id, upd in session.get("skill_updates", {}).items():
@@ -1252,7 +1280,7 @@ def build_roadmap(
     session_id: str | None = None,
 ) -> dict[str, Any]:
     ds = load_datasets()
-    learner = ds["learners_map"].get(learner_id)
+    learner = get_learner_any(learner_id)
     if not learner:
         raise ValueError(f"Unknown learner_id: {learner_id}")
 
@@ -1263,6 +1291,9 @@ def build_roadmap(
 
     baseline = compute_baseline_profile(learner_id)
     proven_map: dict[str, dict[str, Any]] = {k: dict(v) for k, v in baseline["skills"].items()}
+    for sk_id, info in _get_persisted_verified_skills(learner_id).items():
+        if sk_id not in proven_map or info["level"] >= proven_map[sk_id]["level"]:
+            proven_map[sk_id] = dict(info)
     session = get_session(session_id)
     if session and session["learner_id"] == learner_id:
         for sk_id, upd in session.get("skill_updates", {}).items():

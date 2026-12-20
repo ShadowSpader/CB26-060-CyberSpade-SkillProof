@@ -26,7 +26,7 @@
     selectedCandidateId: null,
     lastRoadmap: null,
     lastAudit: null,
-    charts: { difficulty: null, roadmap: null, growth: null },
+    charts: { difficulty: null, roadmap: null, growth: null, scatter: null },
     recognition: null,
   };
 
@@ -367,8 +367,176 @@
       const c = state.candidates.find((x) => x.learner_id === state.selectedCandidateId);
       if (c) renderGrowthChart(c);
     }
+    if (state.lastAudit && state.lastAudit.cohort_hidden_talent) {
+      renderTalentScatterChart(state.lastAudit.cohort_hidden_talent);
+    }
     if (state.activeView === "roadmap") loadRoadmap();
     showToast(on ? "2G / Low-Data Mode ON — prioritizing low-data resources." : "Full SaaS visual mode restored.");
+  }
+
+  function renderTalentScatterChart(cohort) {
+    const wrap = $("talentScatterWrap");
+    if (!wrap || !cohort || !cohort.points) return;
+    const pts = cohort.points;
+    const pill = $("hiddenTalentPill");
+    if (pill) pill.textContent = `${cohort.hidden_talent_count} Hidden-Talent Stars · ${cohort.tier3_beating_tier1_avg}/${cohort.tier3_total} T3 > T1 avg`;
+
+    const summaryEl = $("tierSummaryLine");
+    if (summaryEl && cohort.tier_summary) {
+      summaryEl.innerHTML = Object.entries(cohort.tier_summary)
+        .map(([tier, s]) => `<strong>${esc(tier)}</strong> (${s.count}): avg marks ${s.avg_marks}% · avg θ ${s.avg_theta >= 0 ? "+" : ""}${s.avg_theta} · ${s.strong_count} at L3+`)
+        .join(" &nbsp;·&nbsp; ");
+    }
+
+    if (state.lowData) {
+      destroyChart("scatter");
+      const top = (cohort.spotlights || []).map((s) => `${s.learner_id} (${s.college_tier}, ${s.marks_percent}% marks, ${s.preferred_language}, θ=${s.theta})`).join("; ");
+      wrap.innerHTML = `<div class="low-data-text-chart"><div><strong>Hidden-Talent Summary:</strong> ${cohort.tier3_beating_tier1_avg} of ${cohort.tier3_total} Tier-3 learners beat the Tier-1 average θ (${cohort.tier1_avg_theta}).</div><div><strong>Top examples:</strong> ${esc(top)}</div></div>`;
+      return;
+    }
+
+    if (hasChartJs()) {
+      destroyChart("scatter");
+      const canvas = ensureCanvas("talentScatterWrap", "talentScatterCanvas");
+      const byTier = { "Tier 1": [], "Tier 2": [], "Tier 3": [] };
+      pts.forEach((p) => {
+        (byTier[p.college_tier] || (byTier[p.college_tier] = [])).push({
+          x: p.marks_percent,
+          y: p.theta,
+          meta: p,
+        });
+      });
+
+      const hiddenZonePlugin = {
+        id: "hiddenTalentZone",
+        beforeDatasetsDraw(chart) {
+          const { ctx, scales: { x, y } } = chart;
+          const x0 = x.getPixelForValue(45);
+          const x1 = x.getPixelForValue(65);
+          const y0 = y.getPixelForValue(2.1);
+          const y1 = y.getPixelForValue(0);
+          ctx.save();
+          ctx.fillStyle = "rgba(13, 148, 136, 0.09)";
+          ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+          ctx.strokeStyle = "rgba(13, 148, 136, 0.45)";
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+          ctx.fillStyle = "#0f766e";
+          ctx.font = "700 10.5px Inter, Segoe UI, sans-serif";
+          ctx.fillText("UNPROVEN TALENT ZONE", x0 + 8, y0 + 15);
+          ctx.fillText("Low marks (<65%) · High ability (θ>0)", x0 + 8, y0 + 28);
+          ctx.restore();
+        },
+      };
+
+      state.charts.scatter = new window.Chart(canvas.getContext("2d"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "Tier 3",
+              data: byTier["Tier 3"],
+              backgroundColor: "rgba(13, 148, 136, 0.85)",
+              borderColor: "#0f766e",
+              pointRadius: 5.5,
+              pointHoverRadius: 7.5,
+            },
+            {
+              label: "Tier 2",
+              data: byTier["Tier 2"],
+              backgroundColor: "rgba(79, 70, 229, 0.72)",
+              pointRadius: 4.5,
+            },
+            {
+              label: "Tier 1",
+              data: byTier["Tier 1"],
+              backgroundColor: "rgba(15, 23, 42, 0.82)",
+              pointRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 45, max: 95, title: { display: true, text: "College Marks (%)" }, grid: { color: "#e2e8f0" } },
+            y: { min: -2.0, max: 2.1, title: { display: true, text: "Proven Task Ability (θ)" }, grid: { color: "#e2e8f0" } },
+          },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 11 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const m = ctx.raw.meta;
+                  return `${m.learner_id} (${m.college_tier}, ${m.preferred_language}): ${m.marks_percent}% marks, θ=${m.theta} (L${m.level})`;
+                },
+              },
+            },
+          },
+        },
+        plugins: [hiddenZonePlugin],
+      });
+      return;
+    }
+
+    // Offline SVG scatter fallback
+    destroyChart("scatter");
+    const W = 620, H = 250, padL = 44, padR = 20, padT = 16, padB = 34;
+    const mx = (v) => padL + ((v - 45) / 50) * (W - padL - padR);
+    const my = (v) => padT + ((2.1 - v) / 4.1) * (H - padT - padB);
+    const colorMap = { "Tier 3": "#0d9488", "Tier 2": "#4f46e5", "Tier 1": "#0f172a" };
+    wrap.innerHTML = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" aria-label="Unproven Talent Quadrant">
+      <rect x="${mx(45)}" y="${my(2.1)}" width="${mx(65) - mx(45)}" height="${my(0) - my(2.1)}" fill="rgba(13,148,136,0.1)" stroke="#0d9488" stroke-dasharray="5 3"/>
+      <text x="${mx(45) + 6}" y="${my(2.1) + 14}" font-size="9.5" fill="#0f766e" font-weight="700">UNPROVEN TALENT ZONE</text>
+      <line x1="${padL}" y1="${my(0)}" x2="${W - padR}" y2="${my(0)}" stroke="#94a3b8" stroke-dasharray="3 3"/>
+      ${pts.map((p) => `<circle cx="${mx(p.marks_percent).toFixed(1)}" cy="${my(p.theta).toFixed(1)}" r="${p.college_tier === "Tier 3" ? 4.5 : 3.6}" fill="${colorMap[p.college_tier] || "#475569"}" opacity="0.82"><title>${esc(p.learner_id)} · ${esc(p.college_tier)} · ${p.marks_percent}% · θ=${p.theta}</title></circle>`).join("")}
+      <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#475569">College Marks (%) — Teal: Tier 3 · Indigo: Tier 2 · Navy: Tier 1</text>
+    </svg>`;
+  }
+
+  function renderStoryHero(insights) {
+    if (!insights) return;
+    const statEl = $("heroTier3Stat");
+    if (statEl) statEl.textContent = `${insights.tier3_beating_tier1_avg}/${insights.tier3_total}`;
+    const listEl = $("spotlightButtons");
+    if (!listEl || !insights.spotlights) return;
+    listEl.innerHTML = insights.spotlights
+      .map(
+        (s) => `<button type="button" class="spotlight-btn" data-sp-id="${esc(s.learner_id)}" data-sp-lang="${esc(s.preferred_language)}">
+          <div>
+            <div class="fw-700" style="font-size:0.84rem;">${esc(s.learner_id)} · ${esc(s.preferred_language)} · ${esc(s.college_tier)}</div>
+            <div class="sp-sub">${s.marks_percent}% marks · ${esc(s.connectivity)}</div>
+          </div>
+          <span class="sp-badge">${Math.round(s.accuracy * 100)}% acc · L${s.level}</span>
+        </button>`
+      )
+      .join("");
+
+    listEl.querySelectorAll(".spotlight-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lid = btn.dataset.spId;
+        const pref = btn.dataset.spLang;
+        const langCode = pref === "Kannada" ? "kn" : pref === "Hindi" ? "hi" : "en";
+        selectLearnerGlobally(lid);
+        state.language = langCode;
+        $("langSwitcher").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === langCode));
+        renderPromptAndDemos();
+        showToast(`Spotlight loaded: ${lid} (${pref}, blind scorer ready)`);
+        $("learnerContrastCard").scrollIntoView({ behavior: state.lowData ? "auto" : "smooth", block: "center" });
+      });
+    });
+  }
+
+  function selectLearnerGlobally(lid) {
+    state.activeLearnerId = lid;
+    state.activeSessionId = null;
+    state.currentItem = null;
+    $("learnerSelect").value = lid;
+    $("roadmapLearnerSelect").value = lid;
+    const chosen = state.learners.find((x) => x.learner_id === lid);
+    if (chosen) $("roleSelect").value = chosen.target_role;
+    renderLearnerContext();
+    loadLearnerDetail(lid);
   }
 
   // -------------------------------------------------------------------------
@@ -391,6 +559,13 @@
       const url = `/api/learners/${encodeURIComponent(learnerId)}${state.activeSessionId ? `?session_id=${encodeURIComponent(state.activeSessionId)}` : ""}`;
       const detail = await api(url);
       renderClaimedVsProven(detail.claimed_vs_proven);
+      const base = detail.baseline;
+      if ($("contrastPaperMain")) {
+        $("contrastPaperMain").textContent = `${detail.college_tier || "Blinded"} · ${detail.marks_percent != null ? `${detail.marks_percent}%` : "Hidden"}`;
+        $("contrastPaperSub").textContent = `${detail.connectivity} · ${detail.device}`;
+        $("contrastProvenMain").textContent = `L${base.global_level} (${Math.round(base.accuracy * 100)}% acc)`;
+        $("contrastProvenSub").textContent = `θ = ${base.global_theta >= 0 ? "+" : ""}${base.global_theta} over ${base.attempts_count} tasks · ${detail.preferred_language}`;
+      }
     } catch (e) {
       showError(e.message);
     }
@@ -524,6 +699,16 @@
 
     $("submitAnswerBtn").addEventListener("click", () => handleSubmitAnswer(null));
     $("simulateFastBtn").addEventListener("click", () => handleSubmitAnswer(1.2));
+    const codeInput = $("codeAnswerInput");
+    if (codeInput) {
+      codeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSubmitAnswer(null);
+        }
+      });
+      codeInput.focus();
+    }
     startStopwatch();
   }
 
@@ -822,6 +1007,8 @@
       $("issuedCredJson").value = state.lastIssuedCred;
       $("verifyInput").value = state.lastIssuedCred;
       $("downloadCredBtn").disabled = false;
+      $("copyCredBtn").disabled = false;
+      $("printBadgeBtn").disabled = false;
 
       $("badgeHandle").textContent = cred.candidate_handle;
       $("badgeRole").textContent = `${cred.target_role_id} · ${cred.target_role_title} · ${cred.anti_cheat_status}`;
@@ -1039,6 +1226,8 @@
         <div><strong>Connectivity:</strong> ${esc(c.connectivity)} · <strong>Device:</strong> ${esc(c.device)}</div>
         <div class="mt-1"><strong>Screening Mode:</strong> ${c.blind_mode ? "Blind ON (tier/marks/gender/name stripped at API)" : "Blind OFF (unmasked demo view)"}</div>
       </div>`;
+    $("handoffRoadmapBtn").disabled = false;
+    $("handoffBadgeBtn").disabled = false;
   }
 
   // -------------------------------------------------------------------------
@@ -1102,6 +1291,7 @@
           </tr>`;
         })
         .join("");
+      if (a.cohort_hidden_talent) renderTalentScatterChart(a.cohort_hidden_talent);
     } catch (e) {
       showError(e.message);
     }
@@ -1165,7 +1355,29 @@
     });
     $("roleSelect").addEventListener("change", loadRoadmap);
     $("issueCredBtn").addEventListener("click", issueCredential);
+    $("copyCredBtn").addEventListener("click", async () => {
+      if (!state.lastIssuedCred) return;
+      try {
+        await navigator.clipboard.writeText(state.lastIssuedCred);
+        showToast("Signed JSON copied to clipboard!");
+      } catch (_) {
+        $("issuedCredJson").select();
+        showToast("JSON selected — press Ctrl+C to copy.");
+      }
+    });
+    $("printBadgeBtn").addEventListener("click", () => window.print());
     $("downloadCredBtn").addEventListener("click", downloadIssuedJson);
+    $("handoffRoadmapBtn").addEventListener("click", () => {
+      if (!state.selectedCandidateId) return;
+      selectLearnerGlobally(state.selectedCandidateId);
+      switchView("roadmap");
+    });
+    $("handoffBadgeBtn").addEventListener("click", async () => {
+      if (!state.selectedCandidateId) return;
+      selectLearnerGlobally(state.selectedCandidateId);
+      switchView("credential");
+      await issueCredential();
+    });
     $("verifyCredBtn").addEventListener("click", verifyCurrentInput);
     $("simulateTamperBtn").addEventListener("click", simulateTampering);
     $("restoreCredBtn").addEventListener("click", () => {
@@ -1208,6 +1420,7 @@
         $("roleSelect").value = first.target_role;
       }
 
+      renderStoryHero(meta.cohort_insights);
       renderLearnerContext();
       renderPromptAndDemos();
       renderDifficultyChart(state.difficultyHistory);

@@ -16,7 +16,69 @@ from typing import Any
 
 import numpy as np
 
-from engine import load_datasets, score_open_answer
+from engine import compute_baseline_profile, load_datasets, score_open_answer
+
+
+def compute_cohort_hidden_talent() -> dict[str, Any]:
+    """Compare paper proxies (college_tier, marks_percent) vs. proven ability across all 120 learners."""
+    ds = load_datasets()
+    points: list[dict[str, Any]] = []
+    by_tier: dict[str, list[dict[str, Any]]] = {"Tier 1": [], "Tier 2": [], "Tier 3": []}
+
+    for learner in ds["learners_list"]:
+        base = compute_baseline_profile(learner["learner_id"])
+        pt = {
+            "learner_id": learner["learner_id"],
+            "college_tier": learner["college_tier"],
+            "marks_percent": float(learner["marks_percent"]),
+            "preferred_language": learner["preferred_language"],
+            "connectivity": learner["connectivity"],
+            "device": learner["device"],
+            "target_role": learner["target_role"],
+            "theta": float(base["global_theta"]),
+            "level": int(base["global_level"]),
+            "accuracy": float(base["accuracy"]),
+            "is_hidden_talent": float(learner["marks_percent"]) < 65.0 and float(base["global_theta"]) > 0.0,
+        }
+        points.append(pt)
+        by_tier.setdefault(learner["college_tier"], []).append(pt)
+
+    tier_summary: dict[str, dict[str, Any]] = {}
+    for tier, rows in by_tier.items():
+        if not rows:
+            continue
+        tier_summary[tier] = {
+            "count": len(rows),
+            "avg_theta": round(float(np.mean([r["theta"] for r in rows])), 3),
+            "avg_marks": round(float(np.mean([r["marks_percent"] for r in rows])), 1),
+            "strong_count": sum(1 for r in rows if r["level"] >= 3),
+        }
+
+    t1_avg = tier_summary.get("Tier 1", {}).get("avg_theta", 0.0)
+    t3_rows = by_tier.get("Tier 3", [])
+    t3_beating_t1 = sum(1 for r in t3_rows if r["theta"] > t1_avg)
+
+    spotlights = sorted(
+        [
+            r for r in points
+            if r["college_tier"] == "Tier 3"
+            and r["marks_percent"] < 65.0
+            and r["preferred_language"] in ("Kannada", "Hindi")
+            and r["connectivity"] != "stable"
+        ],
+        key=lambda x: (-x["theta"], x["marks_percent"]),
+    )[:3]
+
+    return {
+        "total_learners": len(points),
+        "hidden_talent_count": sum(1 for r in points if r["is_hidden_talent"]),
+        "tier3_total": len(t3_rows),
+        "tier3_beating_tier1_avg": t3_beating_t1,
+        "tier1_avg_theta": t1_avg,
+        "tier_summary": tier_summary,
+        "spotlights": spotlights,
+        "points": points,
+    }
 
 
 def run_fairness_audit() -> dict[str, Any]:
@@ -125,6 +187,7 @@ def run_fairness_audit() -> dict[str, Any]:
         "calibration_by_language": lang_breakdown,
         "calibration_rows": calibration_rows,
         "protected_attributes_passed_to_scorer": [],
+        "cohort_hidden_talent": compute_cohort_hidden_talent(),
     }
 
 
