@@ -82,6 +82,9 @@
 
   function setMode(mode) {
     pState.mode = mode;
+    document.body.dataset.mode = mode;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", mode === "landing" ? "#F6F8FC" : "#07090E");
     document.querySelectorAll(".portal-mode").forEach((el) => {
       el.classList.toggle("hidden", el.id !== `mode-${mode}`);
     });
@@ -161,6 +164,9 @@
     pState.token = null;
     pState.user = null;
     pState.stuDash = null;
+    pState.stuQuizSessionId = null;
+    pState.stuCurrentItem = null;
+    pState.empCompareIds.clear();
     localStorage.removeItem(TOKEN_KEY);
     updateHeaderAuth();
     toast("Signed out.");
@@ -179,12 +185,12 @@
       $("lpHidden").textContent = `${s.tier3_beating_tier1_avg}/${s.tier3_total}`;
       $("landingSpotlightList").innerHTML = (s.spotlights || [])
         .map(
-          (sp) => `<div class="card-subtle" style="background:rgba(255,255,255,0.08); border-color:rgba(94,234,212,0.22); color:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          (sp) => `<div class="lp-spot-row">
             <div>
-              <div class="fw-700 small">${esc(sp.learner_id)} · ${esc(sp.preferred_language)} · ${esc(sp.college_tier)}</div>
-              <div class="xs" style="color:#cbd5e1;">${sp.marks_percent}% marks · ${esc(sp.connectivity)}</div>
+              <div class="fw-700 small" style="color:var(--navy);">${esc(sp.learner_id)} · ${esc(sp.preferred_language)} · ${esc(sp.college_tier)}</div>
+              <div class="xs subtle">${sp.marks_percent}% marks · ${esc(sp.connectivity)}</div>
             </div>
-            <span class="sp-badge" style="background:#14b8a6; color:#042f2e; font-weight:800; font-size:0.72rem; padding:3px 8px; border-radius:999px;">${Math.round(sp.accuracy * 100)}% acc</span>
+            <span class="pill pill-teal">${Math.round(sp.accuracy * 100)}% acc</span>
           </div>`
         )
         .join("");
@@ -398,19 +404,20 @@
       {
         label: "Skill Level (0–4)",
         data: pts.map((p) => p.level),
-        borderColor: "#0d9488",
-        backgroundColor: "rgba(13,148,136,0.16)",
+        borderColor: "#2dd4bf",
+        backgroundColor: "rgba(45, 212, 191, 0.16)",
         fill: true,
         tension: 0.35,
         borderWidth: 2.5,
         pointRadius: 5,
+        pointBackgroundColor: "#2dd4bf",
       },
     ];
     if (targetLvl != null) {
       datasets.push({
         label: `Role Target (L${targetLvl})`,
         data: pts.map(() => targetLvl),
-        borderColor: "#0f172a",
+        borderColor: "#cbd5e1",
         borderDash: [6, 5],
         pointRadius: 0,
         borderWidth: 1.8,
@@ -422,8 +429,8 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 11 } } },
+        scales: { y: { min: 0, max: 4, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } }, x: { ticks: { color: "#94a3b8" }, grid: { display: false } } },
+        plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 11 } } },
       },
     });
   }
@@ -489,6 +496,16 @@
         pState.stuSelectedOpt = b.dataset.val;
       };
     });
+    const stuCodeEl = $("stuCodeAns");
+    if (stuCodeEl) {
+      stuCodeEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("stuNextAnsBtn").click();
+        }
+      });
+      stuCodeEl.focus();
+    }
     $("stuNextAnsBtn").onclick = async () => {
       const ans = isCode ? ($("stuCodeAns").value || "").trim() : pState.stuSelectedOpt || "";
       if (!ans) return toast("Select or enter an answer.");
@@ -1176,6 +1193,12 @@
       if (pState.empTab === "overview") loadEmployerOverview();
     };
     $("edSearchBtn").onclick = loadEmployerStudents;
+    $("edSearch").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadEmployerStudents();
+      }
+    });
     $("empCompareBtn").onclick = runCompare;
     $("empCloseCompareBtn").onclick = () => $("empCompareCard").classList.add("hidden");
     $("cmCloseBtn").onclick = () => $("candidateModal").classList.add("hidden");
@@ -1250,5 +1273,14 @@
     setMode("landing");
   }
 
+  window.SkillProofPortal = {
+    setMode,
+    openLabView: (viewName) => {
+      setMode("lab");
+      if (window.SkillProofApp && typeof window.SkillProofApp.switchView === "function") {
+        window.SkillProofApp.switchView(viewName || "assess");
+      }
+    },
+  };
   document.addEventListener("DOMContentLoaded", initPortal);
 })();

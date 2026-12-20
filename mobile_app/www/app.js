@@ -130,18 +130,18 @@
             {
               label: "Ability Estimate (θ)",
               data: pts.map((p) => p.theta),
-              borderColor: "#0d9488",
-              backgroundColor: "rgba(13, 148, 136, 0.14)",
+              borderColor: "#2dd4bf",
+              backgroundColor: "rgba(45, 212, 191, 0.16)",
               fill: true,
               tension: 0.3,
               borderWidth: 2.5,
               pointRadius: 5,
-              pointBackgroundColor: pts.map((p) => (p.correct === true ? "#059669" : p.correct === false ? "#dc2626" : "#0f172a")),
+              pointBackgroundColor: pts.map((p) => (p.correct === true ? "#34d399" : p.correct === false ? "#f87171" : "#e2e8f0")),
             },
             {
               label: "Item Difficulty",
               data: pts.map((p) => p.difficulty),
-              borderColor: "#0f172a",
+              borderColor: "#94a3b8",
               borderDash: [5, 4],
               tension: 0.2,
               borderWidth: 1.8,
@@ -153,10 +153,10 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            y: { min: -2.4, max: 2.4, grid: { color: "#e2e8f0" } },
-            x: { grid: { display: false } },
+            y: { min: -2.4, max: 2.4, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } },
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
           },
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } } } },
         },
       });
       return;
@@ -171,15 +171,15 @@
     const thetaPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${mapX(i).toFixed(1)},${mapY(p.theta).toFixed(1)}`).join(" ");
     const diffPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${mapX(i).toFixed(1)},${mapY(p.difficulty).toFixed(1)}`).join(" ");
     wrap.innerHTML = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" aria-label="Adaptive Difficulty Curve">
-      ${[-2, -1, 0, 1, 2].map((g) => `<line x1="${padL}" y1="${mapY(g)}" x2="${W - padR}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1"/><text x="${padL - 6}" y="${mapY(g) + 4}" text-anchor="end" font-size="10" fill="#64748b">${g}</text>`).join("")}
-      <path d="${diffPath}" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <path d="${thetaPath}" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+      ${[-2, -1, 0, 1, 2].map((g) => `<line x1="${padL}" y1="${mapY(g)}" x2="${W - padR}" y2="${mapY(g)}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><text x="${padL - 6}" y="${mapY(g) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${g}</text>`).join("")}
+      <path d="${diffPath}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path d="${thetaPath}" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
       ${pts.map((p, i) => {
-        const c = p.correct === true ? "#059669" : p.correct === false ? "#dc2626" : "#0f172a";
-        return `<circle cx="${mapX(i)}" cy="${mapY(p.theta)}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>
-          <text x="${mapX(i)}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="#475569">${esc(p.label.split(" ")[0])}</text>`;
+        const c = p.correct === true ? "#34d399" : p.correct === false ? "#f87171" : "#e2e8f0";
+        return `<circle cx="${mapX(i)}" cy="${mapY(p.theta)}" r="4.5" fill="${c}" stroke="#07090e" stroke-width="1.5"/>
+          <text x="${mapX(i)}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="#94a3b8">${esc(p.label.split(" ")[0])}</text>`;
       }).join("")}
-    </svg><div class="xs subtle mt-1">Solid teal: ability θ · Dashed navy: item difficulty (offline SVG)</div>`;
+    </svg><div class="xs subtle mt-1">Solid teal: ability θ · Dashed slate: item difficulty (offline SVG)</div>`;
   }
 
   function renderRoadmapChart(series) {
@@ -211,16 +211,16 @@
         data: {
           labels: series.map((s) => `${s.skill_id}${s.is_prereq ? "*" : ""}`),
           datasets: [
-            { label: "Proven Level", data: series.map((s) => s.proven), backgroundColor: "#0d9488", borderRadius: 6 },
-            { label: "Required Level", data: series.map((s) => s.required), backgroundColor: "#0f172a", borderRadius: 6 },
+            { label: "Proven Level", data: series.map((s) => s.proven), backgroundColor: "#2dd4bf", borderRadius: 6 },
+            { label: "Required Level", data: series.map((s) => s.required), backgroundColor: "#334155", borderRadius: 6 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } }, x: { ticks: { color: "#94a3b8" }, grid: { display: false } } },
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12 } },
+            legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } },
             tooltip: {
               callbacks: {
                 title: (items) => {
@@ -245,14 +245,14 @@
           const maxW = W - padL - padR;
           const pw = (s.proven / 4) * maxW;
           const rw = (s.required / 4) * maxW;
-          return `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="10.5" fill="#0f172a" font-weight="600">${esc(s.skill_id)} ${esc(s.label.slice(0, 14))}</text>
-            <rect x="${padL}" y="${y + 2}" width="${maxW}" height="10" rx="4" fill="#e2e8f0"/>
-            <rect x="${padL}" y="${y + 2}" width="${rw}" height="10" rx="4" fill="#0f172a" opacity="0.8"/>
-            <rect x="${padL}" y="${y + 14}" width="${maxW}" height="10" rx="4" fill="#e2e8f0"/>
-            <rect x="${padL}" y="${y + 14}" width="${pw}" height="10" rx="4" fill="#0d9488"/>`;
+          return `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="10.5" fill="#e2e8f0" font-weight="600">${esc(s.skill_id)} ${esc(s.label.slice(0, 14))}</text>
+            <rect x="${padL}" y="${y + 2}" width="${maxW}" height="10" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="${padL}" y="${y + 2}" width="${rw}" height="10" rx="4" fill="#475569"/>
+            <rect x="${padL}" y="${y + 14}" width="${maxW}" height="10" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="${padL}" y="${y + 14}" width="${pw}" height="10" rx="4" fill="#2dd4bf"/>`;
         })
         .join("")}
-      <text x="${padL}" y="${H - 8}" font-size="9.5" fill="#475569">Navy: Required · Teal: Proven (0–4 scale, offline SVG)</text>
+      <text x="${padL}" y="${H - 8}" font-size="9.5" fill="#94a3b8">Slate: Required · Teal: Proven (0–4 scale, offline SVG)</text>
     </svg>`;
   }
 
@@ -285,20 +285,20 @@
         {
           label: "Skill Level (0–4)",
           data: timelinePts.map((p) => p.level),
-          borderColor: "#0d9488",
-          backgroundColor: "rgba(13, 148, 136, 0.16)",
+          borderColor: "#2dd4bf",
+          backgroundColor: "rgba(45, 212, 191, 0.16)",
           fill: true,
           tension: 0.35,
           borderWidth: 2.5,
           pointRadius: 5,
-          pointBackgroundColor: "#0d9488",
+          pointBackgroundColor: "#2dd4bf",
         },
       ];
       if (targetPt) {
         datasets.push({
           label: `Role Target (L${targetPt.level})`,
           data: timelinePts.map(() => targetPt.level),
-          borderColor: "#0f172a",
+          borderColor: "#cbd5e1",
           borderDash: [6, 5],
           borderWidth: 1.8,
           fill: false,
@@ -315,8 +315,8 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } },
+          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } }, x: { ticks: { color: "#94a3b8" }, grid: { display: false } } },
+          plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } } },
         },
       });
       return;
@@ -330,14 +330,14 @@
     const my = (v) => padT + ((4 - v) / 4) * (H - padT - padB);
     const d = timelinePts.map((p, i) => `${i === 0 ? "M" : "L"}${mx(i)},${my(p.level)}`).join(" ");
     const targetLine = targetPt
-      ? `<line x1="${padL}" y1="${my(targetPt.level)}" x2="${W - padR}" y2="${my(targetPt.level)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="6 4"/>
-         <text x="${W - padR}" y="${my(targetPt.level) - 5}" text-anchor="end" font-size="9" fill="#0f172a" font-weight="600">Role Target L${targetPt.level}</text>`
+      ? `<line x1="${padL}" y1="${my(targetPt.level)}" x2="${W - padR}" y2="${my(targetPt.level)}" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="6 4"/>
+         <text x="${W - padR}" y="${my(targetPt.level) - 5}" text-anchor="end" font-size="9" fill="#cbd5e1" font-weight="600">Role Target L${targetPt.level}</text>`
       : "";
     wrap.innerHTML = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}">
-      ${[0, 1, 2, 3, 4].map((g) => `<line x1="${padL}" y1="${my(g)}" x2="${W - padR}" y2="${my(g)}" stroke="#e2e8f0"/><text x="${padL - 8}" y="${my(g) + 4}" text-anchor="end" font-size="10" fill="#64748b">L${g}</text>`).join("")}
+      ${[0, 1, 2, 3, 4].map((g) => `<line x1="${padL}" y1="${my(g)}" x2="${W - padR}" y2="${my(g)}" stroke="rgba(255,255,255,0.1)"/><text x="${padL - 8}" y="${my(g) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">L${g}</text>`).join("")}
       ${targetLine}
-      <path d="${d}" fill="none" stroke="#0d9488" stroke-width="2.6"/>
-      ${timelinePts.map((p, i) => `<circle cx="${mx(i)}" cy="${my(p.level)}" r="4.5" fill="#0d9488" stroke="#fff" stroke-width="1.4"/><text x="${mx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#475569">${esc(p.stage)}</text>`).join("")}
+      <path d="${d}" fill="none" stroke="#2dd4bf" stroke-width="2.6"/>
+      ${timelinePts.map((p, i) => `<circle cx="${mx(i)}" cy="${my(p.level)}" r="4.5" fill="#2dd4bf" stroke="#07090e" stroke-width="1.4"/><text x="${mx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#94a3b8">${esc(p.stage)}</text>`).join("")}
     </svg>`;
   }
 
@@ -421,7 +421,7 @@
           ctx.strokeStyle = "rgba(13, 148, 136, 0.45)";
           ctx.setLineDash([5, 4]);
           ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-          ctx.fillStyle = "#0f766e";
+          ctx.fillStyle = "#5eead4";
           ctx.font = "700 10.5px Inter, Segoe UI, sans-serif";
           ctx.fillText("UNPROVEN TALENT ZONE", x0 + 8, y0 + 15);
           ctx.fillText("Low marks (<65%) · High ability (θ>0)", x0 + 8, y0 + 28);
@@ -436,21 +436,21 @@
             {
               label: "Tier 3",
               data: byTier["Tier 3"],
-              backgroundColor: "rgba(13, 148, 136, 0.85)",
-              borderColor: "#0f766e",
+              backgroundColor: "rgba(45, 212, 191, 0.85)",
+              borderColor: "#5eead4",
               pointRadius: 5.5,
               pointHoverRadius: 7.5,
             },
             {
               label: "Tier 2",
               data: byTier["Tier 2"],
-              backgroundColor: "rgba(79, 70, 229, 0.72)",
+              backgroundColor: "rgba(129, 140, 248, 0.78)",
               pointRadius: 4.5,
             },
             {
               label: "Tier 1",
               data: byTier["Tier 1"],
-              backgroundColor: "rgba(15, 23, 42, 0.82)",
+              backgroundColor: "rgba(226, 232, 240, 0.85)",
               pointRadius: 5,
             },
           ],
@@ -459,11 +459,11 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: { min: 45, max: 95, title: { display: true, text: "College Marks (%)" }, grid: { color: "#e2e8f0" } },
-            y: { min: -2.0, max: 2.1, title: { display: true, text: "Proven Task Ability (θ)" }, grid: { color: "#e2e8f0" } },
+            x: { min: 45, max: 95, title: { display: true, text: "College Marks (%)", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } },
+            y: { min: -2.0, max: 2.1, title: { display: true, text: "Proven Task Ability (θ)", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } },
           },
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 11 } },
+            legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 11 } },
             tooltip: {
               callbacks: {
                 label: (ctx) => {
@@ -484,13 +484,13 @@
     const W = 620, H = 250, padL = 44, padR = 20, padT = 16, padB = 34;
     const mx = (v) => padL + ((v - 45) / 50) * (W - padL - padR);
     const my = (v) => padT + ((2.1 - v) / 4.1) * (H - padT - padB);
-    const colorMap = { "Tier 3": "#0d9488", "Tier 2": "#4f46e5", "Tier 1": "#0f172a" };
+    const colorMap = { "Tier 3": "#2dd4bf", "Tier 2": "#818cf8", "Tier 1": "#e2e8f0" };
     wrap.innerHTML = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" aria-label="Unproven Talent Quadrant">
-      <rect x="${mx(45)}" y="${my(2.1)}" width="${mx(65) - mx(45)}" height="${my(0) - my(2.1)}" fill="rgba(13,148,136,0.1)" stroke="#0d9488" stroke-dasharray="5 3"/>
-      <text x="${mx(45) + 6}" y="${my(2.1) + 14}" font-size="9.5" fill="#0f766e" font-weight="700">UNPROVEN TALENT ZONE</text>
-      <line x1="${padL}" y1="${my(0)}" x2="${W - padR}" y2="${my(0)}" stroke="#94a3b8" stroke-dasharray="3 3"/>
-      ${pts.map((p) => `<circle cx="${mx(p.marks_percent).toFixed(1)}" cy="${my(p.theta).toFixed(1)}" r="${p.college_tier === "Tier 3" ? 4.5 : 3.6}" fill="${colorMap[p.college_tier] || "#475569"}" opacity="0.82"><title>${esc(p.learner_id)} · ${esc(p.college_tier)} · ${p.marks_percent}% · θ=${p.theta}</title></circle>`).join("")}
-      <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#475569">College Marks (%) — Teal: Tier 3 · Indigo: Tier 2 · Navy: Tier 1</text>
+      <rect x="${mx(45)}" y="${my(2.1)}" width="${mx(65) - mx(45)}" height="${my(0) - my(2.1)}" fill="rgba(45,212,191,0.1)" stroke="#2dd4bf" stroke-dasharray="5 3"/>
+      <text x="${mx(45) + 6}" y="${my(2.1) + 14}" font-size="9.5" fill="#5eead4" font-weight="700">UNPROVEN TALENT ZONE</text>
+      <line x1="${padL}" y1="${my(0)}" x2="${W - padR}" y2="${my(0)}" stroke="#475569" stroke-dasharray="3 3"/>
+      ${pts.map((p) => `<circle cx="${mx(p.marks_percent).toFixed(1)}" cy="${my(p.theta).toFixed(1)}" r="${p.college_tier === "Tier 3" ? 4.5 : 3.6}" fill="${colorMap[p.college_tier] || "#94a3b8"}" opacity="0.88"><title>${esc(p.learner_id)} · ${esc(p.college_tier)} · ${p.marks_percent}% · θ=${p.theta}</title></circle>`).join("")}
+      <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#94a3b8">College Marks (%) — Teal: Tier 3 · Indigo: Tier 2 · White: Tier 1</text>
     </svg>`;
   }
 
@@ -1302,11 +1302,10 @@
   // -------------------------------------------------------------------------
 
   async function boot() {
-    // Wire nav tabs
+    // Wire nav tabs (brandLink navigation to Landing is handled cleanly by portal.js)
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
-    $("brandLink").addEventListener("click", (e) => { e.preventDefault(); switchView("assess"); });
     $("jumpRoadmapBtn").addEventListener("click", () => switchView("roadmap"));
     $("jumpCredentialBtn").addEventListener("click", () => switchView("credential"));
 
@@ -1431,5 +1430,6 @@
     }
   }
 
+  window.SkillProofApp = { switchView };
   document.addEventListener("DOMContentLoaded", boot);
 })();

@@ -1,4 +1,4 @@
-/* SkillProof Mobile Wrapper Configuration & Offline Fallback Layer
+/* SkillProof Native Mobile Shell, Backend Config & Offline Fallback Layer
  * Loaded BEFORE app.js and portal.js in mobile_app/www/index.html.
  *
  * Responsibilities:
@@ -6,9 +6,10 @@
  *     Default: http://10.0.2.2:8000 (Android emulator -> host localhost:8000).
  *     Real phone on Wi-Fi/hotspot: http://<laptop-ip>:8000
  *  2. Rewrite relative /api/* fetch() requests and /api/* anchor hrefs to the configured backend.
- *  3. Provide an offline fallback indicator banner + header status pill + retry flow.
- *  4. Cache read-only /api/public/summary and /api/meta snapshots for offline reference UI
- *     (never spoofs /api/health or mutating/auth endpoints).
+ *  3. Provide calm offline fallback card + compact topbar connection pill + Settings bottom sheet.
+ *  4. Orchestrate native mobile shell: launch splash fade-out, Material 3 bottom nav,
+ *     mode-synced app bar subtitle, Capacitor 8 SystemBars styling, pull-to-refresh,
+ *     and Android hardware back-button handling.
  */
 
 (function () {
@@ -19,6 +20,7 @@
   const DEFAULT_BACKEND_URL = "http://10.0.2.2:8000";
   const REQUEST_TIMEOUT_MS = 8000;
   const HEALTH_TIMEOUT_MS = 4500;
+  const SPLASH_MAX_WAIT_MS = 1800;
 
   const nativeFetch = window.fetch.bind(window);
 
@@ -29,7 +31,6 @@
       url = "http://" + url;
     }
     url = url.replace(/\/+$/, "");
-    // Validate syntax via URL constructor
     const parsed = new URL(url);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       throw new Error("Backend URL must start with http:// or https://");
@@ -53,6 +54,9 @@
     lastHealth: null,
     bannerDismissed: false,
     modalOpen: false,
+    splashDismissed: false,
+    activeMode: "landing",
+    signedInRole: null,
   };
 
   function isApiPath(input) {
@@ -73,6 +77,15 @@
     } catch (_) {
       return url;
     }
+  }
+
+  function escapeText(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function readCachedSummary() {
@@ -109,12 +122,48 @@
     }
   }
 
+  function configureCapacitorSystemBars() {
+    try {
+      const cap = window.Capacitor;
+      const sb = cap && cap.Plugins && cap.Plugins.SystemBars;
+      if (!sb || typeof sb.setStyle !== "function") return;
+      // Both status bar (#07090E) and bottom nav bar (#0B0F17) are Obsidian dark -> white system icons
+      sb.setStyle({ bar: "StatusBar", style: "DARK" });
+      sb.setStyle({ bar: "NavigationBar", style: "DARK" });
+    } catch (_) {}
+  }
+
+  function dismissSplash(statusText) {
+    if (mState.splashDismissed) return;
+    mState.splashDismissed = true;
+    const splash = document.getElementById("mobileLaunchSplash");
+    const msg = document.getElementById("mobileSplashStatus");
+    if (msg && statusText) msg.textContent = statusText;
+    if (!splash) return;
+    splash.classList.add("is-leaving");
+    setTimeout(() => {
+      splash.classList.add("hidden");
+    }, 300);
+  }
+
+  function suppressDuplicateOfflineError() {
+    const errEl = document.getElementById("globalError");
+    if (!errEl || mState.status !== "offline") return;
+    const txt = errEl.textContent || "";
+    if (/Failed to initialize SkillProof|Cannot reach SkillProof server|Offline:/i.test(txt)) {
+      errEl.classList.add("hidden");
+    }
+  }
+
   function renderStatusUI() {
     const banner = document.getElementById("mobileOfflineBanner");
     const bannerText = document.getElementById("mobileOfflineMsg");
     const bannerUrl = document.getElementById("mobileOfflineUrl");
     const btn = document.getElementById("mobileBackendBtn");
     const btnLabel = document.getElementById("mobileBackendBtnLabel");
+    const connPill = document.getElementById("mobileConnPill");
+    const connPillText = document.getElementById("mobileConnPillText");
+    const settingsBadge = document.getElementById("mobileSettingsBadge");
     const healthPill = document.getElementById("healthPill");
     const host = shortHost(mState.backendUrl);
 
@@ -125,6 +174,18 @@
     }
     if (btnLabel) {
       btnLabel.textContent = mState.status === "offline" ? `Offline · ${host}` : `Server: ${host}`;
+    }
+
+    if (connPill) {
+      connPill.classList.toggle("is-online", mState.status === "online");
+      connPill.classList.toggle("is-offline", mState.status === "offline");
+      connPill.title = `Backend: ${mState.backendUrl}`;
+    }
+    if (connPillText) {
+      connPillText.textContent = mState.status === "online" ? "Live" : mState.status === "offline" ? "Offline" : "Connecting";
+    }
+    if (settingsBadge) {
+      settingsBadge.classList.toggle("hidden", mState.status !== "offline");
     }
 
     if (healthPill) {
@@ -155,24 +216,17 @@
       const hasCache = Boolean(readCachedSummary());
       const deviceOff = typeof navigator !== "undefined" && navigator.onLine === false;
       const reason = deviceOff
-        ? "Your device appears to have no network connection."
+        ? "No active network connection on this device."
         : mState.lastError
-          ? `Details: ${mState.lastError}.`
-          : "The FastAPI backend did not respond.";
+          ? mState.lastError
+          : "FastAPI backend did not respond.";
       bannerText.innerHTML =
-        `<strong>Offline Fallback Active:</strong> Cannot reach <span class="mobile-offline-url">${escapeText(mState.backendUrl)}</span>. ` +
-        `${escapeText(reason)} ` +
-        (hasCache ? "Showing cached public summary stats where available." : "Start the server with <code>uvicorn main:app --host 0.0.0.0 --port 8000</code> and verify your Backend URL.");
+        `<strong>Server Unreachable</strong> · <span class="mobile-offline-url">${escapeText(mState.backendUrl)}</span><br />` +
+        `<span class="mobile-offline-sub">${escapeText(reason)}${hasCache ? " Showing cached summary stats." : " Tap Server Setup to point to your laptop IP."}</span>`;
     }
-  }
 
-  function escapeText(v) {
-    return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    syncShellChrome();
+    suppressDuplicateOfflineError();
   }
 
   function setStatus(nextStatus, errMsg) {
@@ -181,19 +235,18 @@
     if (nextStatus === "offline") {
       mState.lastError = errMsg || "Server unreachable";
       applyCachedSummaryIfEmpty();
+      dismissSplash("Offline mode ready");
     } else if (nextStatus === "online") {
       mState.lastError = "";
       mState.bannerDismissed = false;
+      dismissSplash("Connected");
     }
     renderStatusUI();
   }
 
   function fetchWithTimeout(url, opts, timeoutMs) {
     const options = opts ? Object.assign({}, opts) : {};
-    if (options.signal) {
-      return nativeFetch(url, options);
-    }
-    if (typeof AbortController === "undefined") {
+    if (options.signal || typeof AbortController === "undefined") {
       return nativeFetch(url, options);
     }
     const controller = new AbortController();
@@ -257,7 +310,7 @@
         ? "Request timed out"
         : (err && err.message) || "Network error";
       setStatus("offline", msg);
-      throw new Error(`Cannot reach SkillProof server at ${mState.backendUrl} (${msg}). Tap "Backend URL" to configure.`);
+      throw new Error(`Cannot reach SkillProof server at ${mState.backendUrl} (${msg}). Tap Settings to configure.`);
     }
   };
 
@@ -320,7 +373,7 @@
       }
       if (statusBox) {
         statusBox.className = "mobile-conn-status is-err";
-        statusBox.textContent = `Unreachable (${msg}). Check server host/port & Wi-Fi.`;
+        statusBox.textContent = `Unreachable (${msg}). Verify server host/port & Wi-Fi.`;
       }
       return { ok: false, error: msg };
     }
@@ -339,7 +392,84 @@
     return normalized;
   }
 
-  function openSettings() {
+  function detectActiveMode() {
+    const modes = ["landing", "lab", "auth", "student", "employer"];
+    for (const mode of modes) {
+      const el = document.getElementById(`mode-${mode}`);
+      if (el && !el.classList.contains("hidden")) {
+        return mode;
+      }
+    }
+    return "landing";
+  }
+
+  function syncShellChrome() {
+    const mode = detectActiveMode();
+    mState.activeMode = mode;
+
+    // Detect signed-in user state from portal.js DOM
+    const userBar = document.getElementById("headerUserBar");
+    const badgeEl = document.getElementById("headerUserBadge");
+    const isSignedIn = Boolean(userBar && !userBar.classList.contains("hidden"));
+    const badgeText = (badgeEl && badgeEl.textContent) || "";
+    const role = isSignedIn
+      ? badgeText.startsWith("EMPLOYER") ? "employer" : "student"
+      : null;
+    mState.signedInRole = role;
+
+    // Update app bar subtitle cleanly
+    const subEl = document.getElementById("mobileAppBarSub");
+    if (subEl) {
+      const labels = {
+        landing: mState.status === "online" ? `Connected · ${shortHost(mState.backendUrl)}` : "Verified Ability · CB26-060",
+        lab: "5-Module Verification Lab",
+        auth: "Sign In / Register",
+        student: "Student Portal",
+        employer: "Employer Portal",
+      };
+      subEl.textContent = labels[mode] || "SkillProof";
+    }
+
+    // Update Bottom Navigation active state & role-aware labels
+    const stuLabel = document.getElementById("mbnavStudentLabel");
+    const empLabel = document.getElementById("mbnavEmployerLabel");
+    if (stuLabel) stuLabel.textContent = role === "student" ? "My Portal" : "Student";
+    if (empLabel) empLabel.textContent = role === "employer" ? "My Portal" : "Employer";
+
+    document.querySelectorAll("[data-mbnav]").forEach((btn) => {
+      const target = btn.getAttribute("data-mbnav");
+      let active = false;
+      if (target === "settings") active = mState.modalOpen;
+      else if (target === "landing") active = !mState.modalOpen && mode === "landing";
+      else if (target === "lab") active = !mState.modalOpen && mode === "lab";
+      else if (target === "student") active = !mState.modalOpen && (mode === "student" || (mode === "auth" && isAuthRole("student")));
+      else if (target === "employer") active = !mState.modalOpen && (mode === "employer" || (mode === "auth" && isAuthRole("employer")));
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-current", active ? "page" : "false");
+    });
+
+    // Update Account card inside Settings Sheet
+    const acctSection = document.getElementById("mobileAccountSection");
+    const acctAvatar = document.getElementById("mobileAccountAvatar");
+    const acctName = document.getElementById("mobileAccountName");
+    const acctRole = document.getElementById("mobileAccountRole");
+    if (acctSection) {
+      acctSection.classList.toggle("hidden", !isSignedIn);
+      if (isSignedIn) {
+        const cleanName = badgeText.replace(/^(STUDENT|EMPLOYER)\s*·\s*/i, "").trim() || "SkillProof User";
+        if (acctName) acctName.textContent = cleanName;
+        if (acctRole) acctRole.textContent = role === "employer" ? "Employer Account" : "Student Account";
+        if (acctAvatar) acctAvatar.textContent = cleanName.charAt(0).toUpperCase();
+      }
+    }
+  }
+
+  function isAuthRole(role) {
+    const btn = document.getElementById(role === "employer" ? "authRoleEmployerBtn" : "authRoleStudentBtn");
+    return Boolean(btn && btn.classList.contains("active"));
+  }
+
+  function openSettings(focusInput) {
     const modal = document.getElementById("mobileBackendModal");
     const input = document.getElementById("mobileBackendInput");
     const statusBox = document.getElementById("mobileConnStatus");
@@ -348,10 +478,10 @@
     if (statusBox) {
       if (mState.status === "online") {
         statusBox.className = "mobile-conn-status is-ok";
-        statusBox.textContent = `Currently connected to ${mState.backendUrl}`;
+        statusBox.textContent = `Connected to ${mState.backendUrl}`;
       } else if (mState.status === "offline") {
         statusBox.className = "mobile-conn-status is-err";
-        statusBox.textContent = `Currently unreachable: ${mState.lastError || "no response"}`;
+        statusBox.textContent = `Unreachable: ${mState.lastError || "no response"}`;
       } else {
         statusBox.className = "mobile-conn-status";
         statusBox.textContent = `Current URL: ${mState.backendUrl}`;
@@ -359,15 +489,59 @@
     }
     mState.modalOpen = true;
     modal.classList.remove("hidden");
-    setTimeout(() => {
-      try { input.focus(); } catch (_) {}
-    }, 60);
+    syncShellChrome();
+    if (focusInput) {
+      setTimeout(() => {
+        try { input.focus(); } catch (_) {}
+      }, 120);
+    }
   }
 
   function closeSettings() {
     const modal = document.getElementById("mobileBackendModal");
     if (modal) modal.classList.add("hidden");
     mState.modalOpen = false;
+    syncShellChrome();
+  }
+
+  function handleBackButton() {
+    // 1. Close Settings Bottom Sheet if open
+    if (mState.modalOpen) {
+      closeSettings();
+      return true;
+    }
+    // 2. Close Ask-AI Drawer if open
+    const aiDrawer = document.getElementById("askAiDrawer");
+    if (aiDrawer && !aiDrawer.classList.contains("hidden")) {
+      const aiClose = document.getElementById("askAiCloseBtn");
+      if (aiClose) aiClose.click();
+      else aiDrawer.classList.add("hidden");
+      return true;
+    }
+    // 3. Close Candidate detail modal if open
+    const candModal = document.getElementById("candidateModal");
+    if (candModal && !candModal.classList.contains("hidden")) {
+      candModal.classList.add("hidden");
+      return true;
+    }
+    // 3. Return from Lab or Auth screen to Home
+    const mode = detectActiveMode();
+    if (mode === "lab" || mode === "auth") {
+      const homeBtn = document.getElementById("navLandingBtn");
+      if (homeBtn) {
+        homeBtn.click();
+        return true;
+      }
+    }
+    // 4. Inside Student/Employer portals, jump back to Home before exiting
+    if (mode === "student" || mode === "employer") {
+      const homeBtn = document.getElementById("navLandingBtn");
+      if (homeBtn) {
+        homeBtn.click();
+        return true;
+      }
+    }
+    return false;
   }
 
   function notifyToast(msg) {
@@ -379,8 +553,130 @@
     notifyToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
   }
 
+  function setupPullToRefresh() {
+    const pill = document.getElementById("mobilePtrPill");
+    const label = document.getElementById("mobilePtrLabel");
+    if (!pill || !label) return;
+
+    let startY = 0;
+    let pulling = false;
+    let dist = 0;
+    const TRIGGER = 76;
+
+    window.addEventListener("touchstart", (e) => {
+      if (mState.modalOpen || window.scrollY > 2) return;
+      if (e.touches && e.touches.length === 1) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+        dist = 0;
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!pulling || !e.touches || e.touches.length !== 1) return;
+      const curY = e.touches[0].clientY;
+      dist = Math.max(0, curY - startY);
+      if (dist > 14 && window.scrollY <= 0) {
+        const clamped = Math.min(82, dist * 0.6);
+        pill.classList.add("is-visible");
+        pill.classList.remove("is-refreshing");
+        pill.style.transform = `translate(-50%, ${clamped - 28}px)`;
+        label.textContent = dist >= TRIGGER ? "Release to refresh" : "Pull to refresh";
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", async () => {
+      if (!pulling) return;
+      pulling = false;
+      if (dist >= TRIGGER && window.scrollY <= 0) {
+        pill.classList.add("is-visible", "is-refreshing");
+        pill.style.transform = "translate(-50%, 8px)";
+        label.textContent = "Checking server…";
+        const result = await checkHealth();
+        if (result.ok) {
+          label.textContent = "Refreshing…";
+          setTimeout(() => window.location.reload(), 260);
+        } else {
+          label.textContent = "Server unreachable";
+          setTimeout(() => {
+            pill.classList.remove("is-visible", "is-refreshing");
+            pill.style.transform = "translate(-50%, -60px)";
+          }, 900);
+        }
+      } else {
+        pill.classList.remove("is-visible", "is-refreshing");
+        pill.style.transform = "translate(-50%, -60px)";
+      }
+      dist = 0;
+    }, { passive: true });
+  }
+
+  function observePortalChanges() {
+    if (typeof MutationObserver === "undefined") return;
+    const obs = new MutationObserver(() => syncShellChrome());
+    ["landing", "lab", "auth", "student", "employer"].forEach((mode) => {
+      const el = document.getElementById(`mode-${mode}`);
+      if (el) obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    const userBar = document.getElementById("headerUserBar");
+    if (userBar) obs.observe(userBar, { attributes: true, attributeFilter: ["class"] });
+    const stuRoleBtn = document.getElementById("authRoleStudentBtn");
+    if (stuRoleBtn) obs.observe(stuRoleBtn, { attributes: true, attributeFilter: ["class"] });
+
+    // Watch #globalError to suppress redundant raw initialization message while offline banner is active
+    const errEl = document.getElementById("globalError");
+    if (errEl) {
+      const errObs = new MutationObserver(() => suppressDuplicateOfflineError());
+      errObs.observe(errEl, { attributes: true, childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  function bindBottomNav() {
+    const clickEl = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.click();
+    };
+
+    document.querySelectorAll("[data-mbnav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-mbnav");
+        if (target === "settings") {
+          openSettings(false);
+          return;
+        }
+        closeSettings();
+        if (target === "landing") {
+          clickEl("navLandingBtn");
+        } else if (target === "lab") {
+          clickEl("navLabBtn");
+        } else if (target === "student") {
+          if (mState.signedInRole === "student") clickEl("navDashboardBtn");
+          else if (mState.signedInRole === "employer") {
+            notifyToast("Signed in as Employer. Sign out in Settings to switch.");
+            openSettings(false);
+          } else {
+            clickEl("navStudentLoginBtn");
+          }
+        } else if (target === "employer") {
+          if (mState.signedInRole === "employer") clickEl("navDashboardBtn");
+          else if (mState.signedInRole === "student") {
+            notifyToast("Signed in as Student. Sign out in Settings to switch.");
+            openSettings(false);
+          } else {
+            clickEl("navEmployerLoginBtn");
+          }
+        }
+        setTimeout(syncShellChrome, 40);
+      });
+    });
+  }
+
   function bindUI() {
+    configureCapacitorSystemBars();
+
     const openBtn = document.getElementById("mobileBackendBtn");
+    const connPill = document.getElementById("mobileConnPill");
+    const appBarSettingsBtn = document.getElementById("mobileAppBarSettingsBtn");
     const modal = document.getElementById("mobileBackendModal");
     const closeBtn = document.getElementById("mobileBackendCloseBtn");
     const form = document.getElementById("mobileBackendForm");
@@ -390,9 +686,15 @@
     const retryBtn = document.getElementById("mobileOfflineRetryBtn");
     const cfgBtn = document.getElementById("mobileOfflineConfigBtn");
     const dismissBtn = document.getElementById("mobileOfflineDismissBtn");
+    const reloadBtn = document.getElementById("mobileReloadAppBtn");
+    const clearCacheBtn = document.getElementById("mobileClearCacheBtn");
+    const sheetDashBtn = document.getElementById("mobileSheetOpenPortalBtn");
+    const sheetLogoutBtn = document.getElementById("mobileSheetLogoutBtn");
 
-    if (openBtn) openBtn.addEventListener("click", openSettings);
-    if (cfgBtn) cfgBtn.addEventListener("click", openSettings);
+    if (openBtn) openBtn.addEventListener("click", () => openSettings(true));
+    if (connPill) connPill.addEventListener("click", () => openSettings(true));
+    if (appBarSettingsBtn) appBarSettingsBtn.addEventListener("click", () => openSettings(false));
+    if (cfgBtn) cfgBtn.addEventListener("click", () => openSettings(true));
     if (closeBtn) closeBtn.addEventListener("click", closeSettings);
     if (modal) {
       modal.addEventListener("click", (e) => {
@@ -411,11 +713,36 @@
         setStatus("checking");
         const result = await checkHealth();
         if (result.ok) {
-          notifyToast("Connected! Reloading live data…");
-          setTimeout(() => window.location.reload(), 300);
+          notifyToast("Connected! Loading live data…");
+          setTimeout(() => window.location.reload(), 280);
         } else {
           notifyToast("Server still unreachable.");
         }
+      });
+    }
+    if (reloadBtn) {
+      reloadBtn.addEventListener("click", () => window.location.reload());
+    }
+    if (clearCacheBtn) {
+      clearCacheBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(CACHE_SUMMARY_KEY);
+        } catch (_) {}
+        notifyToast("Offline summary cache cleared.");
+      });
+    }
+    if (sheetDashBtn) {
+      sheetDashBtn.addEventListener("click", () => {
+        closeSettings();
+        const el = document.getElementById("navDashboardBtn");
+        if (el) el.click();
+      });
+    }
+    if (sheetLogoutBtn) {
+      sheetLogoutBtn.addEventListener("click", () => {
+        closeSettings();
+        const el = document.getElementById("navLogoutBtn");
+        if (el) el.click();
       });
     }
 
@@ -460,7 +787,7 @@
           const saved = setBackendUrl(input ? input.value : DEFAULT_BACKEND_URL);
           const result = await checkHealth(saved);
           if (result.ok) {
-            notifyToast(`Saved ${saved} — reloading…`);
+            notifyToast(`Connected to ${shortHost(saved)} — reloading…`);
             closeSettings();
             setTimeout(() => window.location.reload(), 250);
           } else {
@@ -500,12 +827,21 @@
       setStatus("offline", "Device went offline");
     });
 
+    bindBottomNav();
+    observePortalChanges();
+    setupPullToRefresh();
     rewriteApiAnchors(document);
     renderStatusUI();
-    // Run initial non-blocking health probe after boot
+
+    // Ensure splash always dismisses smoothly within SPLASH_MAX_WAIT_MS
+    setTimeout(() => {
+      dismissSplash(mState.status === "online" ? "Ready" : "Starting offline view");
+    }, SPLASH_MAX_WAIT_MS);
+
+    // Run non-blocking health probe if boot hasn't resolved status yet
     setTimeout(() => {
       if (mState.status === "checking") checkHealth();
-    }, 350);
+    }, 450);
   }
 
   window.SkillProofMobile = {
@@ -516,6 +852,7 @@
     checkHealth,
     openSettings,
     closeSettings,
+    handleBackButton,
     getStatus: () => mState.status,
   };
 
