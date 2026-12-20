@@ -161,6 +161,9 @@
     pState.token = null;
     pState.user = null;
     pState.stuDash = null;
+    pState.stuQuizSessionId = null;
+    pState.stuCurrentItem = null;
+    pState.empCompareIds.clear();
     localStorage.removeItem(TOKEN_KEY);
     updateHeaderAuth();
     toast("Signed out.");
@@ -489,6 +492,16 @@
         pState.stuSelectedOpt = b.dataset.val;
       };
     });
+    const stuCodeEl = $("stuCodeAns");
+    if (stuCodeEl) {
+      stuCodeEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("stuNextAnsBtn").click();
+        }
+      });
+      stuCodeEl.focus();
+    }
     $("stuNextAnsBtn").onclick = async () => {
       const ans = isCode ? ($("stuCodeAns").value || "").trim() : pState.stuSelectedOpt || "";
       if (!ans) return toast("Select or enter an answer.");
@@ -1176,6 +1189,12 @@
       if (pState.empTab === "overview") loadEmployerOverview();
     };
     $("edSearchBtn").onclick = loadEmployerStudents;
+    $("edSearch").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadEmployerStudents();
+      }
+    });
     $("empCompareBtn").onclick = runCompare;
     $("empCloseCompareBtn").onclick = () => $("empCompareCard").classList.add("hidden");
     $("cmCloseBtn").onclick = () => $("candidateModal").classList.add("hidden");

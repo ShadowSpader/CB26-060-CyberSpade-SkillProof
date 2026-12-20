@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F172A" />
+  <link rel="manifest" href="/static/manifest.json" />
   <title>SkillProof — Where Ability Waits to Be Seen (CB26-060)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 5l9 4v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V9l9-4z' fill='%230D9488'/%3E%3Cpath d='M12 16l3 3 5-5.5' stroke='%23ffffff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/styles.css" />
@@ -23,36 +24,33 @@
     <div class="topbar-inner">
       <a href="#landing" class="brand" id="brandLink">
         <div class="brand-mark decorative-svg" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
             <path d="M9 12l2 2 4-4"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">SkillProof</div>
-          <div class="brand-sub">Team CyberSpade · CB26-060 · CodeBharat PS3</div>
-        </div>
+        <div class="brand-title">SkillProof</div>
       </a>
 
-      <div class="topbar-controls">
-        <span class="pill pill-emerald" id="healthPill" title="Local offline engine status">
-          <span class="status-dot"></span> Offline-Ready Engine
-        </span>
-        <div class="btn-row" id="headerNavActions">
-          <button type="button" class="btn btn-outline btn-sm" id="navLandingBtn">Home</button>
-          <button type="button" class="btn btn-outline btn-sm" id="navLabBtn">5-Module Lab</button>
-          <button type="button" class="btn btn-outline btn-sm" id="navStudentLoginBtn">Student Login</button>
-          <button type="button" class="btn btn-navy btn-sm" id="navEmployerLoginBtn">Employer Login</button>
-        </div>
-        <div class="btn-row hidden" id="headerUserBar">
-          <span class="pill pill-teal" id="headerUserBadge">—</span>
-          <button type="button" class="btn btn-primary btn-sm" id="navDashboardBtn">My Dashboard</button>
-          <button type="button" class="btn btn-outline btn-sm" id="navLogoutBtn">Logout</button>
-        </div>
+      <div class="topbar-nav" id="headerNavActions">
+        <button type="button" class="btn btn-ghost btn-sm" id="navLandingBtn">Home</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="navLabBtn">5-Module Lab</button>
+        <span class="header-sep" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="navStudentLoginBtn">Student Login</button>
+        <button type="button" class="btn btn-navy btn-sm" id="navEmployerLoginBtn">Employer Login</button>
+      </div>
+
+      <div class="topbar-nav hidden" id="headerUserBar">
+        <span class="pill pill-teal" id="headerUserBadge">—</span>
+        <button type="button" class="btn btn-primary btn-sm" id="navDashboardBtn">My Dashboard</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="navLogoutBtn">Logout</button>
+      </div>
+
+      <div class="topbar-utils">
         <div id="globalLangSwitcher" class="lang-select-wrap" aria-label="Interface Language">
           <select id="globalLangSelect" class="select lang-select" title="Choose any of India's 22 scheduled languages + English"></select>
         </div>
-        <button type="button" class="toggle-pill" id="lowDataToggle" aria-pressed="false">
+        <button type="button" class="toggle-pill" id="lowDataToggle" aria-pressed="false" title="Toggle ultra-light text-first 2G mode">
           <span class="toggle-switch" aria-hidden="true"></span>
           <span>2G / Low-Data Mode</span>
         </button>
@@ -1241,7 +1239,12 @@
   </main>
 
   <footer class="footer">
-    <span><strong>SkillProof</strong> · CodeBharat 2026 Phase 2 · Problem Statement 3 · Team CyberSpade (CB26-060)</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span><strong>SkillProof</strong> · CodeBharat 2026 Phase 2 · Problem Statement 3 · Team CyberSpade (CB26-060)</span>
+      <span class="pill pill-emerald" id="healthPill" title="Local offline engine status">
+        <span class="status-dot"></span> Offline-Ready Engine
+      </span>
+    </div>
     <span>Fictional mock kit only · Runs 100% locally offline · Zero demographic inputs in scorer</span>
   </footer>
 

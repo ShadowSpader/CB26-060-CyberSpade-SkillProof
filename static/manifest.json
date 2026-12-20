@@ -1,0 +1,18 @@
+{
+  "name": "SkillProof — Where Ability Waits to Be Seen",
+  "short_name": "SkillProof",
+  "description": "Offline-ready blind, multilingual skill verification and hiring platform (CodeBharat 2026 PS3 · Team CyberSpade CB26-060).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F172A'/%3E%3Cpath d='M96 30l54 24v36c0 33-23 62-54 72-31-10-54-39-54-72V54l54-24z' fill='%230D9488'/%3E%3Cpath d='M72 96l18 18 30-33' stroke='%23ffffff' stroke-width='15' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

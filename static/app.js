@@ -1302,11 +1302,10 @@
   // -------------------------------------------------------------------------
 
   async function boot() {
-    // Wire nav tabs
+    // Wire nav tabs (brandLink navigation to Landing is handled cleanly by portal.js)
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
-    $("brandLink").addEventListener("click", (e) => { e.preventDefault(); switchView("assess"); });
     $("jumpRoadmapBtn").addEventListener("click", () => switchView("roadmap"));
     $("jumpCredentialBtn").addEventListener("click", () => switchView("credential"));
 
