@@ -38,14 +38,14 @@ py -m venv .venv
 
 ## Demo Accounts (Seeded Automatically on First Boot)
 
-| Role | Email | Password | Notes |
-| :--- | :--- | :--- | :--- |
-| **Student** | `l089@skillproof.demo` | `Student@123` | Tier 3 · Kannada · 63.6% marks · **93% proven accuracy** |
-| **Student** | `l019@skillproof.demo` | `Student@123` | Tier 3 · Hindi · 53.7% marks · **86% proven accuracy** |
-| **Employer** | `recruiter@cyberspade.demo` | `Employer@123` | CyberSpade Tech · Hubballi / Remote |
-| **Employer** | `talent@kaveridata.demo` | `Employer@123` | Kaveri Data Labs · Bengaluru / Hybrid |
+| Role | Email | Notes |
+| :--- | :--- | :--- |
+| **Student** | `l089@skillproof.demo` | Tier 3 · Kannada · 63.6% marks · **93% proven accuracy** |
+| **Student** | `l019@skillproof.demo` | Tier 3 · Hindi · 53.7% marks · **86% proven accuracy** |
+| **Employer** | `recruiter@cyberspade.demo` | CyberSpade Tech · Hubballi / Remote |
+| **Employer** | `talent@kaveridata.demo` | Kaveri Data Labs · Bengaluru / Hybrid |
 
-New students and employers can also register fresh accounts; registered students (`U001+`) enter the same shared SQLite directory as `L001`–`L120`.
+Local demo account passwords are omitted from this README — use the **Register** tab to create your own account, or check your local setup notes / `db.py` seeding configuration. New students and employers can also register fresh accounts; registered students (`U001+`) enter the same shared SQLite directory as `L001`–`L120`.
 
 > **Security & offline disclosure:** Passwords use salted `hashlib.scrypt` (`N=16384, r=8, p=1`), sessions store only SHA-256 token hashes in SQLite, and **Forgot Password** displays a 6-digit hashed demo reset code on screen because no SMTP mail server is configured offline. For production signing, set the `SKILLPROOF_SECRET` environment variable (defaults to a local demo key so credentials remain verifiable across restarts).
 
