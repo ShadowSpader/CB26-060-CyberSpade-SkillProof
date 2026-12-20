@@ -125,6 +125,7 @@
   }
 
   function toggleDrawer(force) {
+    if (document.body.dataset.auth !== "true") return;
     const drawer = $("askAiDrawer");
     const fab = $("askAiFab");
     if (!drawer || !fab) return;

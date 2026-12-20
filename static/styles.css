@@ -3263,10 +3263,37 @@ body[data-mode="landing"] .container {
   padding-top: 0;
 }
 
-/* Minimalist reference navbar shown ONLY on landing page */
+/* Minimalist reference navbar shown ONLY on landing page after login */
 .hero-center-nav,
 .hero-skip-btn {
   display: none;
+}
+
+/* Lock feature nav links until logged in */
+body[data-auth="false"] #navLandingBtn,
+body[data-auth="false"] #navLabBtn,
+body[data-auth="false"] #headerNavActions .header-sep,
+body[data-auth="false"] #labNavWrap,
+body[data-auth="false"] #askAiFab,
+body[data-auth="false"] #askAiDrawer {
+  display: none !important;
+}
+
+/* Crisp Auth Split screen on light SaaS canvas */
+body[data-mode="auth"] .auth-split {
+  margin-top: 22px;
+}
+
+body[data-mode="auth"] .auth-aside {
+  background:
+    radial-gradient(ellipse 80% 70% at 90% 10%, rgba(45, 212, 191, 0.24), transparent 60%),
+    linear-gradient(155deg, #0f172a 0%, #112438 55%, #0c3535 100%);
+  color: #ffffff;
+}
+
+body[data-mode="auth"] .auth-aside-sub,
+body[data-mode="auth"] .aam-lbl {
+  color: #cbd5e1;
 }
 
 body[data-mode="landing"] .topbar {

@@ -81,15 +81,21 @@
   }
 
   function setMode(mode) {
+    // Gate all platform features behind login first.
+    if (mode !== "auth" && !pState.user) {
+      toast("Please log in first to unlock SkillProof features.");
+      openAuth(pState.authRole || "student", "login");
+      return;
+    }
     pState.mode = mode;
     document.body.dataset.mode = mode;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute("content", mode === "landing" ? "#F6F8FC" : "#07090E");
+    if (themeMeta) themeMeta.setAttribute("content", "#F8FAFC");
     document.querySelectorAll(".portal-mode").forEach((el) => {
       el.classList.toggle("hidden", el.id !== `mode-${mode}`);
     });
     const isLab = mode === "lab";
-    $("labNavWrap").classList.toggle("hidden", !isLab);
+    $("labNavWrap").classList.toggle("hidden", !isLab || !pState.user);
     window.scrollTo({ top: 0, behavior: "auto" });
 
     if (mode === "student" && pState.user?.role === "student") loadStudentDashboard();
@@ -99,8 +105,16 @@
 
   function updateHeaderAuth() {
     const loggedIn = Boolean(pState.user);
+    document.body.dataset.auth = loggedIn ? "true" : "false";
     $("headerNavActions").classList.toggle("hidden", loggedIn);
     $("headerUserBar").classList.toggle("hidden", !loggedIn);
+    const aiFab = $("askAiFab");
+    const aiDrawer = $("askAiDrawer");
+    if (aiFab) aiFab.classList.toggle("hidden", !loggedIn);
+    if (!loggedIn && aiDrawer) aiDrawer.classList.add("hidden");
+    if (!loggedIn) {
+      $("labNavWrap").classList.add("hidden");
+    }
     if (loggedIn) {
       const r = pState.user.role === "employer" ? "EMPLOYER" : "STUDENT";
       $("headerUserBadge").textContent = `${r} · ${pState.user.full_name}`;
@@ -170,7 +184,7 @@
     localStorage.removeItem(TOKEN_KEY);
     updateHeaderAuth();
     toast("Signed out.");
-    setMode("landing");
+    openAuth("student", "login");
   }
 
   // -------------------------------------------------------------------------
@@ -963,9 +977,15 @@
     } catch (_) {}
 
     // Header navigation
-    $("brandLink").onclick = (e) => { e.preventDefault(); setMode("landing"); };
+    $("brandLink").onclick = (e) => {
+      e.preventDefault();
+      if (pState.user) setMode("landing");
+      else openAuth(pState.authRole || "student", "login");
+    };
     $("navLandingBtn").onclick = () => setMode("landing");
     $("navLabBtn").onclick = () => setMode("lab");
+    if ($("navUserHomeBtn")) $("navUserHomeBtn").onclick = () => setMode("landing");
+    if ($("navUserLabBtn")) $("navUserLabBtn").onclick = () => setMode("lab");
     $("navStudentLoginBtn").onclick = () => openAuth("student", "login");
     $("navEmployerLoginBtn").onclick = () => openAuth("employer", "login");
     $("navDashboardBtn").onclick = () => setMode(pState.user?.role === "employer" ? "employer" : "student");
@@ -1270,12 +1290,18 @@
       }
     }
     updateHeaderAuth();
-    setMode("landing");
+    openAuth("student", "login");
   }
 
   window.SkillProofPortal = {
     setMode,
+    isAuthenticated: () => Boolean(pState.user),
     openLabView: (viewName) => {
+      if (!pState.user) {
+        toast("Please log in first to unlock SkillProof features.");
+        openAuth(pState.authRole || "student", "login");
+        return;
+      }
       setMode("lab");
       if (window.SkillProofApp && typeof window.SkillProofApp.switchView === "function") {
         window.SkillProofApp.switchView(viewName || "assess");
