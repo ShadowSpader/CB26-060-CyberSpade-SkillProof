@@ -72,3 +72,14 @@ coverage.xml
 # OS files
 .DS_Store
 Thumbs.db
+
+# Mobile app (Capacitor + Android Gradle)
+mobile_app/node_modules/
+mobile_app/android/build/
+mobile_app/android/app/build/
+mobile_app/android/.gradle/
+mobile_app/android/local.properties
+mobile_app/android/captures/
+.gradle/
+*.apk
+*.aab

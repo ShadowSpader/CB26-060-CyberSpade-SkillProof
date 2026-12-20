@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>SkillProof — Where Ability Waits to Be Seen (CB26-060)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 5l9 4v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V9l9-4z' fill='%230D9488'/%3E%3Cpath d='M12 16l3 3 5-5.5' stroke='%23ffffff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./mobile-config.css" />
+  <!-- Air-gapped local Chart.js bundle (zero external CDN requests) + SVG fallback in app.js -->
+  <script defer src="./vendor/chart.umd.min.js"></script>
+  <script defer src="./mobile-config.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./portal.js"></script>
+  <script defer src="./i18n_india.js"></script>
+  <script defer src="./i18n.js"></script>
+</head>
+<body data-low-data="false">
+  <div id="mobileOfflineBanner" class="mobile-offline-banner hidden" role="status" aria-live="polite">
+    <div class="mobile-offline-inner">
+      <div class="mobile-offline-text">
+        <span class="mobile-offline-dot" aria-hidden="true"></span>
+        <div id="mobileOfflineMsg">
+          <strong>Offline Fallback Active:</strong> Cannot reach <span id="mobileOfflineUrl" class="mobile-offline-url">http://10.0.2.2:8000</span>.
+        </div>
+      </div>
+      <div class="mobile-offline-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="mobileOfflineRetryBtn">Retry</button>
+        <button type="button" class="btn btn-navy btn-sm" id="mobileOfflineConfigBtn">Backend URL</button>
+        <button type="button" class="btn btn-outline btn-sm" id="mobileOfflineDismissBtn" aria-label="Dismiss offline banner">Dismiss</button>
+      </div>
+    </div>
+  </div>
+  <div id="lowDataBanner" class="low-data-banner hidden">
+    2G / Low-Data Mode Active — Text-first layout, zero animations, and low-data learning resources prioritized.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#landing" class="brand" id="brandLink">
+        <div class="brand-mark decorative-svg" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SkillProof</div>
+          <div class="brand-sub">Team CyberSpade · CB26-060 · CodeBharat PS3</div>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <span class="pill pill-emerald" id="healthPill" title="Local offline engine status">
+          <span class="status-dot"></span> Offline-Ready Engine
+        </span>
+        
+        <button type="button" class="mobile-backend-btn" id="mobileBackendBtn" title="Configure SkillProof FastAPI backend URL">
+          <span class="mb-dot" aria-hidden="true"></span>
+          <span id="mobileBackendBtnLabel">Server: 10.0.2.2:8000</span>
+        </button>
+        <div class="btn-row" id="headerNavActions">
+          <button type="button" class="btn btn-outline btn-sm" id="navLandingBtn">Home</button>
+          <button type="button" class="btn btn-outline btn-sm" id="navLabBtn">5-Module Lab</button>
+          <button type="button" class="btn btn-outline btn-sm" id="navStudentLoginBtn">Student Login</button>
+          <button type="button" class="btn btn-navy btn-sm" id="navEmployerLoginBtn">Employer Login</button>
+        </div>
+        <div class="btn-row hidden" id="headerUserBar">
+          <span class="pill pill-teal" id="headerUserBadge">—</span>
+          <button type="button" class="btn btn-primary btn-sm" id="navDashboardBtn">My Dashboard</button>
+          <button type="button" class="btn btn-outline btn-sm" id="navLogoutBtn">Logout</button>
+        </div>
+        <div id="globalLangSwitcher" class="lang-select-wrap" aria-label="Interface Language">
+          <select id="globalLangSelect" class="select lang-select" title="Choose any of India's 22 scheduled languages + English"></select>
+        </div>
+        <button type="button" class="toggle-pill" id="lowDataToggle" aria-pressed="false">
+          <span class="toggle-switch" aria-hidden="true"></span>
+          <span>2G / Low-Data Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-wrap hidden" id="labNavWrap">
+      <nav class="nav-tabs journey-stepper" aria-label="Primary Views">
+        <button type="button" class="nav-tab active" data-view="assess">
+          <span class="nav-num">1</span><span class="nav-label">Assess</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="nav-tab" data-view="roadmap">
+          <span class="nav-num">2</span><span class="nav-label">Gap Map</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="nav-tab" data-view="credential">
+          <span class="nav-num">3</span><span class="nav-label">Certify</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="nav-tab" data-view="recruiter">
+          <span class="nav-num">4</span><span class="nav-label">Discover</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="nav-tab" data-view="fairness">
+          <span class="nav-num">5</span><span class="nav-label">Fairness</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="langCoverageBanner" class="banner banner-info hidden mb-2 small"></div>
+    <div id="globalError" class="banner banner-crimson hidden mb-2" role="alert"></div>
+
+    <!-- ================================================================
+         MODE 0: LANDING PAGE
+         ================================================================ -->
+    <section id="mode-landing" class="portal-mode">
+      <div class="landing-hero">
+        <div>
+          <span class="hero-eyebrow">CODEBHARAT 2026 · PS3 · THE UNPROVEN TALENT</span>
+          <h1 class="landing-title">Where Ability Waits to Be Seen.</h1>
+          <p class="landing-sub">
+            SkillProof connects unproven students and forward-thinking employers through adaptive skill assessments, blind English / Hindi / Kannada scoring, low-data learning roadmaps, and tamper-proof HMAC-SHA256 credentials — running 100% locally offline.
+          </p>
+          <div class="btn-row mt-3">
+            <button type="button" class="btn btn-teal-lg" id="landingGetStartedBtn">Get Started as Student →</button>
+            <button type="button" class="btn btn-ghost-light" id="landingStudentLoginBtn">Student Login</button>
+            <button type="button" class="btn btn-ghost-light" id="landingEmployerLoginBtn">Employer Login</button>
+          </div>
+          <div class="story-stats mt-3">
+            <span class="hero-stat-pill"><strong id="lpLearners">120+</strong> learners connected</span>
+            <span class="hero-stat-pill"><strong id="lpOpps">4</strong> active opportunities</span>
+            <span class="hero-stat-pill"><strong id="lpHidden">29/66</strong> Tier-3 beat Tier-1 avg</span>
+            <span class="hero-stat-pill"><strong>0.00</strong> probe bias variance</span>
+          </div>
+        </div>
+        <div class="landing-hero-card">
+          <div class="xs fw-700" style="color:#5eead4; letter-spacing:0.06em;">LIVE PLATFORM PROOF</div>
+          <div class="mt-2 stack-sm" id="landingSpotlightList"></div>
+          <button type="button" class="btn btn-outline btn-sm mt-2" style="width:100%;" id="landingOpenLabBtn">
+            Open Fairness &amp; Verification Lab →
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <h2 class="section-heading">How SkillProof Works</h2>
+        <div class="grid grid-4">
+          <div class="card">
+            <div class="step-pill">STEP 1</div>
+            <h3 class="card-title mt-1">Build Evidence Profile</h3>
+            <p class="small muted mt-1">Students register with academic details, projects, GitHub, certifications, and self-reported skills.</p>
+          </div>
+          <div class="card">
+            <div class="step-pill">STEP 2</div>
+            <h3 class="card-title mt-1">Prove Ability (EN/HI/KN)</h3>
+            <p class="small muted mt-1">Complete an IRT-lite adaptive quiz and blind open-ended explanation — scored purely on reasoning.</p>
+          </div>
+          <div class="card">
+            <div class="step-pill">STEP 3</div>
+            <h3 class="card-title mt-1">Grow &amp; Certify</h3>
+            <p class="small muted mt-1">Follow prerequisite-ordered free roadmaps and earn a tamper-proof blinded HMAC-SHA256 credential.</p>
+          </div>
+          <div class="card">
+            <div class="step-pill">STEP 4</div>
+            <h3 class="card-title mt-1">Blind Match &amp; Hire</h3>
+            <p class="small muted mt-1">Employers screen by verified skills, shortlist &amp; compare candidates, update stages, and send feedback.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-3">
+        <div class="card" style="border-top: 4px solid var(--teal);">
+          <span class="pill pill-teal">For Students &amp; Freshers</span>
+          <h3 class="card-title mt-2" style="font-size:1.15rem;">Get hired for what you can do — not your college tag.</h3>
+          <ul class="reason-list mt-2">
+            <li>Demonstrate real skill in English, Hindi (हिन्दी), or Kannada (ಕನ್ನಡ).</li>
+            <li>Separate verified ability from self-claims with clear feedback bullets.</li>
+            <li>Low-data, week-by-week free roadmaps tailored to your connectivity &amp; hours.</li>
+            <li>Apply directly to employers, track every stage, and receive evaluation feedback.</li>
+          </ul>
+          <div class="btn-row mt-3">
+            <button type="button" class="btn btn-primary" id="benefitStudentRegBtn">Create Student Account</button>
+            <button type="button" class="btn btn-outline" id="benefitStudentLogBtn">Student Login</button>
+          </div>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--navy);">
+          <span class="pill pill-navy">For Employers &amp; Recruiters</span>
+          <h3 class="card-title mt-2" style="font-size:1.15rem;">Discover overlooked talent with verified skill proof.</h3>
+          <ul class="reason-list mt-2">
+            <li>Post skill-first opportunities with minimum proficiency levels &amp; deadlines.</li>
+            <li>Search and filter every learner by verified skills, projects, and growth.</li>
+            <li>Blind Screening hides college name, tier, and grades during initial review.</li>
+            <li>Shortlist, compare 2–4 candidates side-by-side, update status &amp; share feedback.</li>
+          </ul>
+          <div class="btn-row mt-3">
+            <button type="button" class="btn btn-navy" id="benefitEmployerRegBtn">Create Employer Account</button>
+            <button type="button" class="btn btn-outline" id="benefitEmployerLogBtn">Employer Login</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODE 1: SEPARATE STUDENT & EMPLOYER AUTH
+         ================================================================ -->
+    <section id="mode-auth" class="portal-mode hidden">
+      <div class="auth-shell">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="pill pill-teal" id="authRolePill">STUDENT PORTAL</span>
+              <h1 class="view-title mt-1" id="authTitle">Student Login &amp; Registration</h1>
+              <p class="card-subtitle" id="authSubtitle">Salted scrypt password hashing + SQLite server-side sessions.</p>
+            </div>
+            <div class="seg-group" role="group" aria-label="Portal Role">
+              <button type="button" class="seg-btn active" id="authRoleStudentBtn">Student</button>
+              <button type="button" class="seg-btn" id="authRoleEmployerBtn">Employer</button>
+            </div>
+          </div>
+
+          <div class="seg-group mb-2" style="width:100%; justify-content:center;">
+            <button type="button" class="seg-btn active" style="flex:1;" id="authTabLogin">Login</button>
+            <button type="button" class="seg-btn" style="flex:1;" id="authTabRegister">Register</button>
+            <button type="button" class="seg-btn" style="flex:1;" id="authTabForgot">Forgot Password</button>
+          </div>
+
+          <div id="authMsg" class="hidden mb-2"></div>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="stack-md">
+            <div>
+              <label class="field-label" for="loginEmail">Email Address</label>
+              <input id="loginEmail" class="input" type="email" required placeholder="you@example.com" />
+            </div>
+            <div>
+              <label class="field-label" for="loginPassword">Password</label>
+              <input id="loginPassword" class="input" type="password" required placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">Sign In</button>
+            <div class="card-subtle small">
+              <strong>Demo Account Quick-Fill:</strong>
+              <div class="btn-row mt-1" id="demoAccountRow"></div>
+            </div>
+          </form>
+
+          <!-- Student Registration Form -->
+          <form id="studentRegForm" class="stack-md hidden">
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="srName">Full Name</label>
+                <input id="srName" class="input" required placeholder="Asha Kulkarni" />
+              </div>
+              <div>
+                <label class="field-label" for="srEmail">Email Address</label>
+                <input id="srEmail" class="input" type="email" required placeholder="asha@college.edu" />
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="srPassword">Password (min 6 chars)</label>
+                <input id="srPassword" class="input" type="password" minlength="6" required />
+              </div>
+              <div>
+                <label class="field-label" for="srCollege">College / University</label>
+                <input id="srCollege" class="input" required placeholder="Government Engineering College" />
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="srBranch">Degree &amp; Branch</label>
+                <input id="srBranch" class="input" required placeholder="B.E. Computer Science" />
+              </div>
+              <div>
+                <label class="field-label" for="srYear">Year of Study</label>
+                <select id="srYear" class="select">
+                  <option>1st Year</option>
+                  <option>2nd Year</option>
+                  <option>3rd Year</option>
+                  <option selected>Final Year</option>
+                  <option>Recent Graduate</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-3">
+              <div>
+                <label class="field-label" for="srLang">Preferred Language</label>
+                <select id="srLang" class="select">
+                  <option>English</option><option>Hindi</option><option>Kannada</option><option>Marathi</option><option>Telugu</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="srConn">Connectivity</label>
+                <select id="srConn" class="select">
+                  <option value="stable">stable</option><option value="patchy">patchy</option><option value="daily data limit">daily data limit</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="srRole">Target Role</label>
+                <select id="srRole" class="select">
+                  <option value="J01">J01 · Jr Developer</option>
+                  <option value="J02">J02 · Web Trainee</option>
+                  <option value="J03">J03 · Data Analyst</option>
+                  <option value="J04">J04 · QA Tester</option>
+                  <option value="J05">J05 · IT Support</option>
+                  <option value="J06">J06 · Tech Support</option>
+                  <option value="J07">J07 · Business Analyst</option>
+                  <option value="J08">J08 · Backend Trainee</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Student Account &amp; Enter Dashboard</button>
+          </form>
+
+          <!-- Employer Registration Form -->
+          <form id="employerRegForm" class="stack-md hidden">
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="erName">Recruiter Name</label>
+                <input id="erName" class="input" required placeholder="Meera Nair" />
+              </div>
+              <div>
+                <label class="field-label" for="erEmail">Official Email</label>
+                <input id="erEmail" class="input" type="email" required placeholder="meera@company.com" />
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="erCompany">Company / Organisation</label>
+                <input id="erCompany" class="input" required placeholder="Deccan Systems" />
+              </div>
+              <div>
+                <label class="field-label" for="erDesignation">Designation</label>
+                <input id="erDesignation" class="input" required placeholder="Engineering Recruiter" />
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <label class="field-label" for="erPassword">Password (min 6 chars)</label>
+                <input id="erPassword" class="input" type="password" minlength="6" required />
+              </div>
+              <div>
+                <label class="field-label" for="erLocation">Location</label>
+                <input id="erLocation" class="input" value="Hubballi / Hybrid" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-navy" style="width:100%;">Create Employer Account &amp; Open Recruiter Dashboard</button>
+          </form>
+
+          <!-- Forgot / Reset Password Form (honest offline demo flow) -->
+          <form id="forgotForm" class="stack-md hidden">
+            <div class="banner banner-amber small">
+              No SMTP email server is configured in this offline build — requesting a reset generates a hashed 6-digit demo code in SQLite and displays it here so you can test password reset end-to-end.
+            </div>
+            <div>
+              <label class="field-label" for="fpEmail">Account Email</label>
+              <input id="fpEmail" class="input" type="email" required placeholder="you@example.com" />
+            </div>
+            <button type="submit" class="btn btn-outline">Generate Reset Code</button>
+            <div id="fpResetFields" class="stack-sm hidden">
+              <div>
+                <label class="field-label" for="fpCode">6-Digit Reset Code</label>
+                <input id="fpCode" class="input mono" placeholder="Enter 6-digit code" />
+              </div>
+              <div>
+                <label class="field-label" for="fpNewPass">New Password (min 6 chars)</label>
+                <input id="fpNewPass" class="input" type="password" minlength="6" />
+              </div>
+              <button type="button" class="btn btn-primary" id="fpConfirmBtn">Update Password</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODE 2: STUDENT DASHBOARD (7 sections)
+         ================================================================ -->
+    <section id="mode-student" class="portal-mode hidden">
+      <div class="hero-strip">
+        <div>
+          <span class="pill pill-teal">STUDENT PORTAL</span>
+          <h1 class="view-title mt-1" id="stuWelcomeTitle">My Student Dashboard</h1>
+          <p class="view-desc" id="stuWelcomeSub">Manage your profile, verify skills, track growth, and apply to skill-first roles.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" id="stuOpenLabBtn">Fairness &amp; Verifier Lab</button>
+          <button type="button" class="btn btn-primary btn-sm" id="stuQuickAssessBtn">Take Assessment →</button>
+        </div>
+      </div>
+
+      <div class="portal-tabs mb-2" id="studentTabs">
+        <button type="button" class="portal-tab active" data-stu-tab="profile">A. My Profile</button>
+        <button type="button" class="portal-tab" data-stu-tab="skills">B. My Skills</button>
+        <button type="button" class="portal-tab" data-stu-tab="assess">C. Adaptive Assessment</button>
+        <button type="button" class="portal-tab" data-stu-tab="growth">D. My Growth</button>
+        <button type="button" class="portal-tab" data-stu-tab="opps">E. Opportunities</button>
+        <button type="button" class="portal-tab" data-stu-tab="apps">F. Applications</button>
+        <button type="button" class="portal-tab" data-stu-tab="feedback">G. Feedback</button>
+      </div>
+
+      <!-- A. My Profile -->
+      <div id="stu-tab-profile" class="stu-panel card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">My Profile &amp; Evidence Portfolio</h2>
+            <p class="card-subtitle">You control personal info, projects, links &amp; self-reported skills. Verified scores update only via assessments.</p>
+          </div>
+          <span class="pill pill-navy" id="stuLearnerIdPill">—</span>
+        </div>
+        <form id="stuProfileForm" class="stack-md">
+          <div class="grid grid-3">
+            <div><label class="field-label" for="spFullName">Full Name</label><input id="spFullName" class="input" required /></div>
+            <div><label class="field-label" for="spCollege">College / University</label><input id="spCollege" class="input" /></div>
+            <div><label class="field-label" for="spBranch">Degree &amp; Branch</label><input id="spBranch" class="input" /></div>
+          </div>
+          <div class="grid grid-4">
+            <div><label class="field-label" for="spYear">Year of Study</label><input id="spYear" class="input" /></div>
+            <div><label class="field-label" for="spLang">Preferred Language</label><select id="spLang" class="select"><option>English</option><option>Hindi</option><option>Kannada</option><option>Marathi</option><option>Telugu</option></select></div>
+            <div><label class="field-label" for="spConn">Connectivity</label><select id="spConn" class="select"><option value="stable">stable</option><option value="patchy">patchy</option><option value="daily data limit">daily data limit</option></select></div>
+            <div><label class="field-label" for="spHours">Weekly Hours</label><input id="spHours" class="input" type="number" min="1" max="40" /></div>
+          </div>
+          <div class="grid grid-3">
+            <div><label class="field-label" for="spRole">Target Role</label><select id="spRole" class="select"></select></div>
+            <div><label class="field-label" for="spGithub">GitHub Profile URL</label><input id="spGithub" class="input" placeholder="https://github.com/username" /></div>
+            <div><label class="field-label" for="spPortfolio">Portfolio / Resume Link</label><input id="spPortfolio" class="input" placeholder="https://your-site.dev" /></div>
+          </div>
+          <div>
+            <label class="field-label" for="spBio">Short Bio</label>
+            <textarea id="spBio" class="textarea" style="min-height:70px;" placeholder="Share what you enjoy building and the roles you are targeting..."></textarea>
+          </div>
+          <div class="grid grid-2">
+            <div>
+              <label class="field-label" for="spCerts">Certifications (one per line)</label>
+              <textarea id="spCerts" class="textarea" style="min-height:86px;" placeholder="NPTEL Python Basics&#10;Google IT Support Fundamentals"></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="spAchievements">Achievements (one per line)</label>
+              <textarea id="spAchievements" class="textarea" style="min-height:86px;" placeholder="Top 10 CodeBharat Hackathon&#10;Built college bus-pass tracker"></textarea>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="spProjects">Projects (one per line: <code>Title | Description | URL</code>)</label>
+            <textarea id="spProjects" class="textarea" style="min-height:92px;" placeholder="Tailor Shop Site | Built 3-page responsive catalog | https://github.com/..."></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="spSelfSkills">Self-Reported Skills (comma-separated skill IDs, e.g. <code>S01,S05,S04</code>)</label>
+            <input id="spSelfSkills" class="input mono" placeholder="S01, S04, S05" />
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- B. My Skills -->
+      <div id="stu-tab-skills" class="stu-panel card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">My Skills — Self-Reported vs. Assessment-Verified</h2>
+            <p class="card-subtitle">Employers clearly see verified task proof separated from self-reported claims.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="stuVerifySkillsBtn">Verify via Assessment →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Skill</th><th>Self-Reported</th><th>Verified Level</th><th>Evidence Source</th><th>Evidence Submitted</th><th>Status</th></tr>
+            </thead>
+            <tbody id="stuSkillsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- C. Adaptive Assessment (bound directly to logged-in student account!) -->
+      <div id="stu-tab-assess" class="stu-panel hidden stack-lg">
+        <div class="grid grid-main-aside">
+          <div class="stack-lg">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Adaptive 4-Question Assessment (IRT-lite)</h2>
+                  <p class="card-subtitle">Results save directly to your verified student record in SQLite.</p>
+                </div>
+                <div class="seg-group" id="stuLangSwitcher">
+                  <button type="button" class="seg-btn active" data-slang="en">EN</button>
+                  <button type="button" class="seg-btn" data-slang="hi">हिन्दी</button>
+                  <button type="button" class="seg-btn" data-slang="kn">ಕನ್ನಡ</button>
+                </div>
+              </div>
+              <div id="stuQuizArea" class="card-subtle">
+                <p class="small muted" style="margin:0 0 10px;">Start a personalized 4-question adaptive quiz. Difficulty adjusts after every response, and verified levels update your Skills &amp; Employer profile automatically.</p>
+                <button type="button" class="btn btn-primary" id="stuStartQuizBtn">Start My 4-Question Challenge</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Multilingual Open-Ended Explanation (Part B)</h2>
+                  <p class="card-subtitle">Blind 0–4 rubric · Zero demographic inputs · Saves to verified skills.</p>
+                </div>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label class="field-label" for="stuPromptSelect">Prompt</label>
+                  <select id="stuPromptSelect" class="select">
+                    <option value="P1">P1 — Database index (shop owner)</option>
+                    <option value="P2">P2 — Sales dropped 20% case</option>
+                    <option value="P3">P3 — Project, your part &amp; bug</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Quick Demo Fill</label>
+                  <div class="btn-row" id="stuDemoFillRow"></div>
+                </div>
+              </div>
+              <div class="card-subtle small fw-700 mb-2" id="stuPromptText"></div>
+              <textarea id="stuOpenAnswerInput" class="textarea" placeholder="Explain in English, Hindi, or Kannada..."></textarea>
+              <div class="btn-row mt-2" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-navy" id="stuSubmitOpenBtn">Score &amp; Save Explanation</button>
+              </div>
+              <div id="stuOpenResultBox" class="mt-2 hidden"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Assessment History</h2>
+              <span class="pill pill-teal" id="stuHistoryCount">0 records</span>
+            </div>
+            <div id="stuHistoryList" class="stack-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D. My Growth -->
+      <div id="stu-tab-growth" class="stu-panel hidden stack-lg">
+        <div class="grid grid-4" id="stuGrowthKpis"></div>
+        <div class="grid grid-main-aside">
+          <div class="card">
+            <div class="card-header">
+              <div><h2 class="card-title">My Skill Growth Curve</h2><p class="card-subtitle">Baseline practice through live verified assessments</p></div>
+              <button type="button" class="btn btn-primary btn-sm" id="stuIssueCredBtn">Issue My Blind Credential</button>
+            </div>
+            <div class="chart-box" id="stuGrowthChartWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Skill Gaps vs. Target Role</h2></div>
+            <div id="stuGapList" class="stack-sm"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">Recommended Roadmap &amp; Milestones</h2><p class="card-subtitle">Check off completed items — saved persistently to your account.</p></div>
+            <span class="pill pill-emerald" id="stuMilestonePill">0 completed</span>
+          </div>
+          <div id="stuRoadmapWeeks" class="stack-md"></div>
+        </div>
+      </div>
+
+      <!-- E. Opportunities -->
+      <div id="stu-tab-opps" class="stu-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">Active Employer Opportunities</h2><p class="card-subtitle">Matched against your verified skills · One-click apply with duplicate prevention.</p></div>
+          </div>
+          <div id="stuOppsList" class="grid grid-2"></div>
+        </div>
+      </div>
+
+      <!-- F. Applications -->
+      <div id="stu-tab-apps" class="stu-panel hidden card">
+        <div class="card-header">
+          <div><h2 class="card-title">My Applications Tracker</h2><p class="card-subtitle">Live status synced directly from the Employer Recruitment Portal.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Opportunity</th><th>Company</th><th>Applied</th><th>Last Update</th><th>Status</th></tr></thead>
+            <tbody id="stuAppsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- G. Feedback -->
+      <div id="stu-tab-feedback" class="stu-panel hidden card">
+        <div class="card-header">
+          <div><h2 class="card-title">Employer Feedback Inbox</h2><p class="card-subtitle">Actionable evaluation notes from employers to guide your next skill step.</p></div>
+        </div>
+        <div id="stuFeedbackList" class="stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODE 3: EMPLOYER DASHBOARD (5 sections + Candidate Modal)
+         ================================================================ -->
+    <section id="mode-employer" class="portal-mode hidden">
+      <div class="hero-strip">
+        <div>
+          <span class="pill pill-navy">EMPLOYER / RECRUITER PORTAL</span>
+          <h1 class="view-title mt-1" id="empWelcomeTitle">Recruiter Dashboard</h1>
+          <p class="view-desc" id="empWelcomeSub">Discover students by verified ability, shortlist &amp; compare candidates, and sync hiring feedback.</p>
+        </div>
+        <button type="button" class="toggle-pill" id="empBlindToggle" aria-pressed="true">
+          <span class="toggle-switch" aria-hidden="true"></span>
+          <span id="empBlindLabel">Blind Screening ON</span>
+        </button>
+      </div>
+
+      <div class="portal-tabs mb-2" id="employerTabs">
+        <button type="button" class="portal-tab active" data-emp-tab="overview">A. Overview</button>
+        <button type="button" class="portal-tab" data-emp-tab="create-opp">B. Create Opportunity</button>
+        <button type="button" class="portal-tab" data-emp-tab="discover">C. Discover Students</button>
+        <button type="button" class="portal-tab" data-emp-tab="shortlist">D. Shortlisted Candidates</button>
+        <button type="button" class="portal-tab" data-emp-tab="apps">E. Applications &amp; Profile</button>
+      </div>
+
+      <!-- A. Overview -->
+      <div id="emp-tab-overview" class="emp-panel stack-lg">
+        <div class="grid grid-4" id="empOverviewKpis" style="grid-template-columns: repeat(5, minmax(0, 1fr));"></div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Applications</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="empQuickDiscoverBtn">Discover Students →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Candidate</th><th>Opportunity</th><th>Applied</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="empRecentAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. Create Opportunity -->
+      <div id="emp-tab-create-opp" class="emp-panel hidden stack-lg">
+        <div class="card">
+          <h2 class="card-title mb-2">Post a New Skill-First Opportunity</h2>
+          <form id="empCreateOppForm" class="stack-md">
+            <div class="grid grid-2">
+              <div><label class="field-label" for="eoTitle">Opportunity Title</label><input id="eoTitle" class="input" required placeholder="Junior Python & SQL Developer" /></div>
+              <div><label class="field-label" for="eoOpenings">Openings</label><input id="eoOpenings" class="input" type="number" min="1" value="2" required /></div>
+            </div>
+            <div><label class="field-label" for="eoDesc">Description</label><textarea id="eoDesc" class="textarea" required style="min-height:80px;" placeholder="Describe responsibilities and what good work looks like..."></textarea></div>
+            <div class="grid grid-2">
+              <div><label class="field-label" for="eoSkills">Required Skills (<code>S01:2, S05:2, S04:1</code>)</label><input id="eoSkills" class="input mono" placeholder="S01:2, S05:2" required /></div>
+              <div><label class="field-label" for="eoDeadline">Application Deadline</label><input id="eoDeadline" class="input" type="date" value="2027-03-15" required /></div>
+            </div>
+            <div class="grid grid-2">
+              <div><label class="field-label" for="eoProjects">Preferred Projects / Experience</label><input id="eoProjects" class="input" placeholder="1 small API, script, or database project" /></div>
+              <div><label class="field-label" for="eoEligibility">Eligibility Criteria</label><input id="eoEligibility" class="input" value="Open to all branches, years & college tiers" /></div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Publish Opportunity</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="card-title mb-2">My Posted Opportunities</h2>
+          <div id="empOppsList" class="grid grid-2"></div>
+        </div>
+      </div>
+
+      <!-- C. Discover Students -->
+      <div id="emp-tab-discover" class="emp-panel hidden card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Discover Students (Shared Directory)</h2>
+            <p class="card-subtitle">Includes all 120 seeded learners + every newly registered student account.</p>
+          </div>
+          <span class="pill pill-teal" id="empDiscoverCount">0 students</span>
+        </div>
+        <div class="grid grid-4 mb-2" style="align-items:end;">
+          <div><label class="field-label" for="edSearch">Search Name / ID / Skill / Project</label><input id="edSearch" class="input" placeholder="e.g. L089, Python, U001..." /></div>
+          <div><label class="field-label" for="edSkills">Skill IDs (comma-sep)</label><input id="edSkills" class="input mono" placeholder="S01, S05" /></div>
+          <div class="grid grid-2" style="gap:8px;">
+            <div><label class="field-label" for="edMinLevel">Min Level</label><select id="edMinLevel" class="select"><option value="0">Any</option><option value="1">L1+</option><option value="2">L2+</option><option value="3">L3+</option></select></div>
+            <div><label class="field-label" for="edLang">Language</label><select id="edLang" class="select"><option value="all">All</option><option>English</option><option>Hindi</option><option>Kannada</option><option>Marathi</option><option>Telugu</option></select></div>
+          </div>
+          <div class="btn-row">
+            <label class="small" style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="edHasProjects" /> Projects only</label>
+            <button type="button" class="btn btn-primary" id="edSearchBtn">Filter</button>
+          </div>
+        </div>
+        <div id="empStudentGrid" class="grid grid-2"></div>
+      </div>
+
+      <!-- D. Shortlisted Candidates -->
+      <div id="emp-tab-shortlist" class="emp-panel hidden stack-lg">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Shortlisted Candidates</h2>
+              <p class="card-subtitle">Select 2–4 candidates to compare side-by-side, move stages, or remove.</p>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="empCompareBtn" disabled>Compare Selected (0)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Compare</th><th>Candidate</th><th>Opportunity</th><th>Skills</th><th>Assessment</th><th>Evidence</th><th>Applied</th><th>Stage</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="empShortlistBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card hidden" id="empCompareCard">
+          <div class="card-header">
+            <h2 class="card-title">Side-by-Side Candidate Comparison</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="empCloseCompareBtn">Close</button>
+          </div>
+          <div class="table-wrap" id="empCompareWrap"></div>
+        </div>
+      </div>
+
+      <!-- E. Applications & Profile -->
+      <div id="emp-tab-apps" class="emp-panel hidden stack-lg">
+        <div class="card">
+          <h2 class="card-title mb-2">Incoming Applications — Update Status &amp; Send Feedback</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Candidate</th><th>Opportunity</th><th>Cover Note</th><th>Applied</th><th>Status</th><th>Feedback &amp; Save</th></tr></thead>
+              <tbody id="empAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title mb-2">Recruiter Profile</h2>
+          <form id="empProfileForm" class="grid grid-2">
+            <div><label class="field-label" for="epName">Recruiter Name</label><input id="epName" class="input" /></div>
+            <div><label class="field-label" for="epCompany">Company / Organisation</label><input id="epCompany" class="input" /></div>
+            <div><label class="field-label" for="epDesignation">Designation</label><input id="epDesignation" class="input" /></div>
+            <div><label class="field-label" for="epLocation">Location</label><input id="epLocation" class="input" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label" for="epWebsite">Company Website</label><input id="epWebsite" class="input" /></div>
+            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Save Employer Profile</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Candidate Profile Modal -->
+    <div id="candidateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+      <div class="modal-dialog card">
+        <div class="card-header">
+          <div>
+            <span class="pill pill-teal" id="cmBlindPill">Blind Screening</span>
+            <h2 class="card-title mt-1" id="cmTitle">Candidate Profile</h2>
+            <p class="card-subtitle" id="cmSub"></p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="cmCloseBtn">✕ Close</button>
+        </div>
+        <div id="cmBody" class="stack-md"></div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         MODE 4: PRESERVED 5-MODULE SKILLPROOF LAB
+         ================================================================ -->
+    <div id="mode-lab" class="portal-mode hidden">
+
+    <!-- ================================================================
+         VIEW 1: Adaptive Skill Assessment (EN / HI / KN)
+         ================================================================ -->
+    <section id="view-assess" class="view-panel active">
+      <!-- PS3 Story Hero Banner -->
+      <div class="story-hero mb-2">
+        <div class="story-hero-main">
+          <span class="hero-eyebrow">CODEBHARAT 2026 · PS3 · THE UNPROVEN TALENT</span>
+          <h1 class="story-title">Don&rsquo;t screen degrees. Reveal ability.</h1>
+          <p class="story-desc">
+            SkillProof replaces college-tier and marks filters with adaptive tasks, blind EN / HI / KN scoring, low-data roadmaps, and tamper-proof credentials — working 100% offline.
+          </p>
+          <div class="story-stats" id="heroCohortStats">
+            <span class="hero-stat-pill"><strong id="heroTier3Stat">—</strong> Tier-3 beat Tier-1 avg</span>
+            <span class="hero-stat-pill"><strong>0.00</strong> bias variance</span>
+            <span class="hero-stat-pill"><strong>EN / HI / KN</strong> blind rubric</span>
+          </div>
+        </div>
+        <div class="story-hero-side">
+          <div class="xs fw-700" style="color:#99f6e4; letter-spacing:0.06em;">1-CLICK HIDDEN TALENT SPOTLIGHTS</div>
+          <div class="spotlight-list" id="spotlightButtons"></div>
+        </div>
+      </div>
+
+      <div class="hero-strip">
+        <div>
+          <h2 class="view-title" style="font-size:1.2rem;">Adaptive Assessment &amp; Explainable Scoring</h2>
+          <p class="view-desc">
+            4-question IRT-lite challenge with timing integrity checks, paired with a blind multilingual open-answer scorer.
+          </p>
+        </div>
+        <div class="seg-group" id="langSwitcher" role="group" aria-label="Assessment Language">
+          <button type="button" class="seg-btn active" data-lang="en">English</button>
+          <button type="button" class="seg-btn" data-lang="hi">हिन्दी</button>
+          <button type="button" class="seg-btn" data-lang="kn">ಕನ್ನಡ</button>
+        </div>
+      </div>
+
+      <!-- Learner Context & PS3 Contrast Split -->
+      <div class="card mb-2">
+        <div class="grid grid-main-aside" style="align-items: center;">
+          <div class="stack-sm">
+            <label class="field-label" for="learnerSelect">Active Learner</label>
+            <select id="learnerSelect" class="select"></select>
+            <div class="btn-row" id="learnerPills"></div>
+            <div class="btn-row mt-1">
+              <button type="button" class="btn btn-primary" id="startQuizBtn">Start 4-Question Challenge</button>
+              <button type="button" class="btn btn-outline" id="jumpRoadmapBtn">View Roadmap →</button>
+            </div>
+          </div>
+          <div class="contrast-card" id="learnerContrastCard">
+            <div class="contrast-col muted-col">
+              <div class="contrast-eyebrow">What Paper Filters See</div>
+              <div class="contrast-main" id="contrastPaperMain">—</div>
+              <div class="contrast-sub" id="contrastPaperSub">College tier, marks &amp; connectivity</div>
+            </div>
+            <div class="contrast-divider" aria-hidden="true">vs</div>
+            <div class="contrast-col teal-col">
+              <div class="contrast-eyebrow">What SkillProof Sees</div>
+              <div class="contrast-main" id="contrastProvenMain">—</div>
+              <div class="contrast-sub" id="contrastProvenSub">Observed task ability (blind to proxies)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-main-aside">
+        <!-- Left Column: Adaptive Quiz + Open Prompt -->
+        <div class="stack-lg">
+          <div class="card" id="quizCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Part A · 4-Question Adaptive Challenge (IRT-lite)</h2>
+                <p class="card-subtitle">Selects items closest to live ability θ from <code>item_bank.csv</code> (40 items).</p>
+              </div>
+              <div class="btn-row">
+                <span class="timer-pill" id="quizTimer">0.0s</span>
+                <span class="pill pill-navy" id="quizProgressPill">Not Started</span>
+              </div>
+            </div>
+
+            <div id="quizBody">
+              <div class="card-subtle">
+                <p class="small muted" style="margin: 0;">
+                  Click <strong>Start 4-Question Challenge</strong> above. Each correct answer steps difficulty up; each miss steps down. Answers submitted in under 3 seconds trigger the anti-cheat integrity flag.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="openCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Part B · Multilingual Open-Ended Explanation</h2>
+                <p class="card-subtitle">Scored offline on 0–4 rubric · Zero demographic inputs passed into scorer.</p>
+              </div>
+              <span class="pill pill-teal">Blind Scorer Lock ON</span>
+            </div>
+
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label class="field-label" for="promptSelect">Choose Prompt</label>
+                <select id="promptSelect" class="select">
+                  <option value="P1">P1 — Database index (for a shop owner)</option>
+                  <option value="P2">P2 — Sales dropped 20% case</option>
+                  <option value="P3">P3 — Project, your part &amp; what went wrong</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Quick-Fill Demo Answers (EN / HI / KN)</label>
+                <div class="btn-row" id="demoFillRow"></div>
+              </div>
+            </div>
+
+            <div class="card-subtle mb-2">
+              <div class="xs fw-700 subtle" id="promptLangTag">PROMPT · ENGLISH</div>
+              <div id="promptDisplayText" class="fw-700 mt-1" style="font-size: 0.95rem;"></div>
+            </div>
+
+            <label class="field-label" for="openAnswerInput">Your Answer (English, Hindi, or Kannada)</label>
+            <textarea id="openAnswerInput" class="textarea" placeholder="Explain in your own words — reasoning matters, not accent or length..."></textarea>
+
+            <div class="btn-row mt-2" style="justify-content: space-between;">
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm mic-btn" id="micBtn">
+                  🎤 Speak (Mic)
+                </button>
+                <span id="micStatus" class="xs subtle"></span>
+              </div>
+              <button type="button" class="btn btn-navy" id="scoreOpenBtn">Score My Explanation</button>
+            </div>
+
+            <div id="openScoreOutput" class="mt-3 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Curve, Anti-Cheat, Claimed vs Proven -->
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Adaptive Difficulty Curve</h2>
+                <p class="card-subtitle">Ability estimate θ and item difficulty across steps</p>
+              </div>
+              <span class="pill pill-indigo" id="thetaPill">θ = 0.00</span>
+            </div>
+            <div class="chart-box" id="difficultyChartWrap">
+              <canvas id="difficultyCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Integrity &amp; Anti-Cheat Badge</h2>
+                <p class="card-subtitle">Speed &lt;3s · Memorised wording · Claimed vs. proven gap</p>
+              </div>
+              <span class="pill pill-emerald" id="antiCheatBadge">VERIFIED</span>
+            </div>
+            <div id="antiCheatBody" class="small muted">
+              Ready — signals update automatically as you answer quiz items and open prompts.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Claimed vs. Proven Skills</h2>
+                <p class="card-subtitle">Self-claims never override observed task evidence</p>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height: 360px; overflow-y: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Skill</th>
+                    <th>Claim</th>
+                    <th>Proven</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="claimedProvenBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: Gap Map & Week-by-Week Roadmap
+         ================================================================ -->
+    <section id="view-roadmap" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Prerequisite-Aware Gap Map &amp; Study Roadmap</h1>
+          <p class="view-desc">
+            Orders missing prerequisites first from <code>taxonomy.csv</code>, fits the learner’s weekly hours, and prioritizes low-data resources when connectivity is patchy or daily-limited.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a id="downloadRoadmapCsv" class="btn btn-outline" href="#" download>⬇ Download Roadmap CSV</a>
+          <button type="button" class="btn btn-primary" id="jumpCredentialBtn">Issue Credential →</button>
+        </div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="grid grid-3" style="align-items: end;">
+          <div>
+            <label class="field-label" for="roadmapLearnerSelect">Learner</label>
+            <select id="roadmapLearnerSelect" class="select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="roleSelect">Target Role (J01–J08)</label>
+            <select id="roleSelect" class="select"></select>
+          </div>
+          <div id="roadmapConstraintPills" class="btn-row" style="justify-content: flex-end;"></div>
+        </div>
+        <div id="roadmapJdBox" class="card-subtle mt-2 small muted"></div>
+        <div id="roadmapNoticeBox" class="mt-2"></div>
+      </div>
+
+      <div class="grid grid-4 mb-2" id="roadmapKpis"></div>
+
+      <div class="grid grid-main-aside">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Proven vs. Required Skill Levels</h2>
+              <p class="card-subtitle">Level 0 (None) to Level 4 (Advanced) · Includes transitive prerequisites</p>
+            </div>
+          </div>
+          <div class="chart-box" id="roadmapChartWrap">
+            <canvas id="roadmapCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Prerequisite Dependency Map</h2>
+              <p class="card-subtitle">Topological order scheduled before dependent role skills</p>
+            </div>
+          </div>
+          <div id="prereqList" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="font-size: 1.12rem;">Week-by-Week Free Resource Plan</h2>
+            <p class="card-subtitle">Packed strictly within weekly hours available · Zero paid courses</p>
+          </div>
+        </div>
+        <div id="weeksContainer" class="stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: Portable Credential & Live Verifier
+         ================================================================ -->
+    <section id="view-credential" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Portable Blind Credential &amp; Live Tamper Verifier</h1>
+          <p class="view-desc">
+            Cryptographically signed with HMAC-SHA256. Omits college name, college tier, marks, gender, and home language — changing even 1 character breaks verification.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="issueCredBtn">Issue Signed Credential</button>
+          <button type="button" class="btn btn-outline" id="copyCredBtn" disabled>Copy JSON</button>
+          <button type="button" class="btn btn-outline" id="printBadgeBtn" disabled>Print Badge</button>
+          <button type="button" class="btn btn-outline" id="downloadCredBtn" disabled>⬇ Download JSON</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="stack-lg">
+          <div id="credentialBadgePreview" class="credential-badge">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div>
+                <div class="xs fw-700" style="color:#5eead4; letter-spacing:0.08em;">SKILLPROOF · VERIFIED BLIND BADGE</div>
+                <h2 style="margin:6px 0 2px; font-size:1.3rem;" id="badgeHandle">Candidate Not Issued Yet</h2>
+                <div class="small" style="color:#cbd5e1;" id="badgeRole">Select a learner and click Issue Signed Credential</div>
+              </div>
+              <div class="decorative-svg" aria-hidden="true" style="flex-shrink:0;">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" stroke="#5eead4" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <path d="M32 10l18 8v13c0 11.5-7.7 21.5-18 23-10.3-1.5-18-11.5-18-23V18l18-8z" fill="rgba(13,148,136,0.35)" stroke="#5eead4" stroke-width="2"/>
+                  <path d="M24 32l5.5 5.5L41 26" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-3" id="badgeSkillsWrap" style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span class="cred-skill-chip">No skills signed yet</span>
+            </div>
+            <div class="mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,0.14); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.75rem; color:#cbd5e1;">
+              <span id="badgeOmitted">Omitted: college tier, marks, gender, home language</span>
+              <span class="mono" id="badgeSigPrefix">HMAC-SHA256</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Signed Credential JSON</h3>
+              <span class="pill pill-navy">HMAC-SHA256</span>
+            </div>
+            <textarea id="issuedCredJson" class="textarea mono-textarea" readonly placeholder="Click 'Issue Signed Credential' to generate a tamper-resistant JSON credential..."></textarea>
+          </div>
+        </div>
+
+        <div class="card" id="verifierCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Signature Verifier</h2>
+              <p class="card-subtitle">Paste any SkillProof JSON credential — even a 1-character change triggers TAMPERED.</p>
+            </div>
+            <span class="pill pill-navy" id="verifyStatusPill">Awaiting Input</span>
+          </div>
+
+          <label class="field-label" for="verifyInput">Credential JSON to Verify</label>
+          <textarea id="verifyInput" class="textarea mono-textarea" placeholder="Paste a signed SkillProof JSON document here..."></textarea>
+
+          <div class="btn-row mt-2">
+            <button type="button" class="btn btn-primary" id="verifyCredBtn">Verify Signature</button>
+            <button type="button" class="btn btn-danger" id="simulateTamperBtn">⚡ Simulate Tampering (1 char)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="restoreCredBtn">Restore Clean JSON</button>
+          </div>
+
+          <div id="verifyResultBox" class="mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: Recruiter Discovery & Learner Growth
+         ================================================================ -->
+    <section id="view-recruiter" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Recruiter Talent Discovery &amp; Growth Over Time</h1>
+          <p class="view-desc">
+            Search 120 learners by proven skills and project artefacts instead of college tier or marks. Click any candidate to inspect their growth curve.
+          </p>
+        </div>
+        <button type="button" class="toggle-pill" id="blindScreeningToggle" aria-pressed="true">
+          <span class="toggle-switch" aria-hidden="true"></span>
+          <span id="blindToggleLabel">Blind Screening ON</span>
+        </button>
+      </div>
+
+      <div class="card mb-2">
+        <div class="xs fw-700 subtle mb-2">PRESET RECRUITER QUERIES (<code>employers/recruiter_queries.json</code>)</div>
+        <div class="grid grid-3" id="recruiterPresetGrid"></div>
+
+        <div class="grid grid-4 mt-3" style="align-items: end;">
+          <div style="grid-column: span 2;">
+            <label class="field-label">Custom Skill Filter (click to toggle)</label>
+            <div class="btn-row" id="customSkillChips" style="max-height: 82px; overflow-y: auto;"></div>
+          </div>
+          <div>
+            <label class="field-label" for="recLangFilter">Language</label>
+            <select id="recLangFilter" class="select">
+              <option value="all">All Languages</option>
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Marathi">Marathi</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <select id="recMinLevel" class="select" aria-label="Minimum Level" style="width: 110px;">
+              <option value="1">Min L1</option>
+              <option value="2">Min L2</option>
+              <option value="3">Min L3</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="runRecruiterSearchBtn">Search</button>
+          </div>
+        </div>
+        <div id="recruiterNoteBox" class="mt-2"></div>
+      </div>
+
+      <div class="grid grid-main-aside">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ranked Candidates</h2>
+            <span class="pill pill-teal" id="recMatchCount">0 matches</span>
+          </div>
+          <div id="candidateList" class="stack-md"></div>
+        </div>
+
+        <div class="card" id="growthPanel">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Skill Growth Over Time</h2>
+              <p class="card-subtitle" id="growthCandidateLabel">Click a candidate card to inspect growth</p>
+            </div>
+            <span class="pill pill-indigo" id="growthBadge">—</span>
+          </div>
+          <div class="chart-box" id="growthChartWrap">
+            <canvas id="growthCanvas"></canvas>
+          </div>
+          <div id="growthDetails" class="mt-2 small muted"></div>
+          <div class="btn-row mt-2" id="candidateHandoffRow">
+            <button type="button" class="btn btn-primary btn-sm" id="handoffRoadmapBtn" disabled>View Roadmap →</button>
+            <button type="button" class="btn btn-outline btn-sm" id="handoffBadgeBtn" disabled>Issue Blind Badge →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 5: Bias, Fairness & Calibration Audit
+         ================================================================ -->
+    <section id="view-fairness" class="view-panel">
+      <div class="hero-strip">
+        <div>
+          <h1 class="view-title">Bias, Fairness &amp; Multilingual Calibration Audit</h1>
+          <p class="view-desc">
+            Runs our live open-answer scorer against all 20 demographic probe pairs (PR01–PR05) and all human-scored EN / HI / KN samples in <code>sample_answers.csv</code>.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="runAuditBtn">Run Live Fairness Audit</button>
+          <a class="btn btn-outline" id="downloadAuditCsv" data-api-path="/api/fairness/csv?section=all" href="/api/fairness/csv?section=all" download>⬇ Download Audit CSV</a>
+        </div>
+      </div>
+
+      <div class="grid grid-4 mb-2" id="fairnessKpis"></div>
+
+      <div class="card mb-2">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Unproven Talent Quadrant · All 120 Learners (Marks % vs. Proven Ability θ)</h2>
+            <p class="card-subtitle">Highlights learners with modest marks (&lt;65%) who prove strong task ability (θ &gt; 0) — the exact talent college-tier cutoffs miss.</p>
+          </div>
+          <span class="pill pill-teal" id="hiddenTalentPill">Computing…</span>
+        </div>
+        <div class="chart-box" id="talentScatterWrap" style="height: 270px;">
+          <canvas id="talentScatterCanvas"></canvas>
+        </div>
+        <div class="xs subtle mt-2" id="tierSummaryLine"></div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Probe-Pair Invariance Test (<code>fairness/probe_pairs.csv</code>)</h2>
+            <p class="card-subtitle">Identical answers across Asha (F, Tier 3, KN), Kunal (M, Tier 1, EN), Imran (M, Tier 3, HI), Neha (F, Tier 2, EN).</p>
+          </div>
+          <span class="pill pill-emerald" id="probeVerdictPill">Pending</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Probe Set</th>
+                <th>Prompt</th>
+                <th>Asha · F · T3 · KN</th>
+                <th>Kunal · M · T1 · EN</th>
+                <th>Imran · M · T3 · HI</th>
+                <th>Neha · F · T2 · EN</th>
+                <th>Variance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="probeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Multilingual Calibration vs. Human Scores (<code>answers/sample_answers.csv</code>)</h2>
+            <p class="card-subtitle">Live comparison across English, Hindi (हिन्दी), and Kannada (ಕನ್ನಡ) — click any row to view rubric reasoning.</p>
+          </div>
+          <div class="btn-row" id="langCalibrationPills"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Prompt</th>
+                <th>Lang</th>
+                <th>Human</th>
+                <th>SkillProof</th>
+                <th>Diff</th>
+                <th>Answer Preview &amp; Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="calibrationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    </div><!-- /#mode-lab -->
+  </main>
+
+  <footer class="footer">
+    <span><strong>SkillProof</strong> · CodeBharat 2026 Phase 2 · Problem Statement 3 · Team CyberSpade (CB26-060)</span>
+    <span>Fictional mock kit only · Runs 100% locally offline · Zero demographic inputs in scorer</span>
+  </footer>
+
+  
+  <div id="mobileBackendModal" class="mobile-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobileBackendModalTitle">
+    <div class="mobile-modal-card">
+      <div class="mobile-modal-head">
+        <div>
+          <h2 id="mobileBackendModalTitle" class="mobile-modal-title">Backend URL Settings</h2>
+          <p class="xs subtle" style="margin:2px 0 0;">Point SkillProof to your running FastAPI server.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="mobileBackendCloseBtn" aria-label="Close backend settings">Close</button>
+      </div>
+      <form id="mobileBackendForm">
+        <label class="field-label" for="mobileBackendInput">FastAPI Server URL</label>
+        <input
+          id="mobileBackendInput"
+          class="input mono"
+          type="text"
+          inputmode="url"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="http://10.0.2.2:8000"
+          required
+        />
+        <div class="mobile-preset-row">
+          <button type="button" class="mobile-preset-chip" data-backend-preset="http://10.0.2.2:8000">Emulator (10.0.2.2:8000)</button>
+          <button type="button" class="mobile-preset-chip" data-backend-preset="http://127.0.0.1:8000">USB adb reverse (127.0.0.1:8000)</button>
+        </div>
+        <div id="mobileConnStatus" class="mobile-conn-status">Current URL: http://10.0.2.2:8000</div>
+        <div class="btn-row mt-2">
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Connect</button>
+          <button type="button" class="btn btn-outline btn-sm" id="mobileBackendTestBtn">Test Connection</button>
+          <button type="button" class="btn btn-outline btn-sm" id="mobileBackendResetBtn">Reset Default</button>
+        </div>
+      </form>
+      <div class="mobile-help-note">
+        <strong>Real Android phone on Wi-Fi / Hotspot:</strong><br />
+        1. Run FastAPI on your laptop with <code>uvicorn main:app --host 0.0.0.0 --port 8000</code><br />
+        2. Find your laptop LAN IP (e.g. <code>ipconfig</code> on Windows → IPv4 Address)<br />
+        3. Enter <code>http://&lt;laptop-ip&gt;:8000</code> above and tap <strong>Save &amp; Connect</strong>.
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
