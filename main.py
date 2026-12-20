@@ -72,6 +72,15 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(portal_router)
 
 
+@app.middleware("http")
+async def _no_stale_static_cache(request, call_next):
+    response = await call_next(request)
+    p = request.url.path
+    if p == "/" or (p.startswith("/static/") and p.endswith((".js", ".css", ".html"))):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
+
+
 # ---------------------------------------------------------------------------
 # Request models
 # ---------------------------------------------------------------------------

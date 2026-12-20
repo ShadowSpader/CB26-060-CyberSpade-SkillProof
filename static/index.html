@@ -390,11 +390,13 @@
     </section>
 
     <!-- ================================================================
-         MODE 1: SPLIT-SCREEN SAAS AUTH
+         MODE 1: SPLIT-SCREEN SAAS AUTH + 3D SCROLL SHIELD SHOWCASE
          ================================================================ -->
     <section id="mode-auth" class="portal-mode">
-      <div class="auth-split">
-        <div class="card auth-form-card">
+      <div class="auth-scroll-track" id="authScrollTrack">
+        <div class="auth-sticky-stage" id="authStickyStage">
+          <div class="auth-split">
+            <div class="card auth-form-card">
           <div class="card-header">
             <div>
               <span class="pill pill-teal" id="authRolePill">STUDENT PORTAL</span>
@@ -558,17 +560,78 @@
             </div>
           </form>
         </div>
-        <aside class="auth-aside">
-          <div class="web-eyebrow dark-eye"><span class="eyebrow-dot"></span> TRUST &amp; FAIRNESS</div>
-          <h2 class="auth-aside-title">Ability shouldn&rsquo;t wait on a college brand.</h2>
-          <p class="auth-aside-sub">Every SkillProof profile separates observed task proof from paper proxies, keeping assessments blind, portable, and tamper-evident.</p>
+        <aside class="auth-aside auth-3d-aside" id="auth3dStage" aria-label="Interactive 3D SkillProof Shield - move cursor or drag to orbit">
+          <canvas id="auth3dParticles" class="hero3d-particles auth-3d-particles" aria-hidden="true"></canvas>
+          <div class="auth-3d-copy">
+            <div class="web-eyebrow dark-eye"><span class="eyebrow-dot"></span> SIGN IN TO UNLOCK</div>
+            <h2 class="auth-aside-title">Ability shouldn&rsquo;t wait on a college brand.</h2>
+            <p class="auth-aside-sub">Log in to unlock adaptive EN/HI/KN assessments, low-data roadmaps, blind HMAC credentials, hiring portals, and Ask AI.</p>
+          </div>
+
+          <div class="auth-3d-scene">
+            <div class="hero3d-rig auth-3d-rig" id="auth3dRig">
+              <div class="hero3d-aura" aria-hidden="true"></div>
+              <div class="hero3d-ring hero3d-ring-outer" id="auth3dRingOuter" aria-hidden="true"></div>
+              <div class="hero3d-slab hero3d-slab-back2" aria-hidden="true"></div>
+              <div class="hero3d-slab hero3d-slab-back1" aria-hidden="true"></div>
+              <div class="hero3d-shield-core">
+                <img
+                  src="/static/media/skillproof_shield_cutout.png"
+                  alt="SkillProof 3D Verified Shield"
+                  class="hero3d-shield-img"
+                  decoding="async"
+                />
+                <div class="hero3d-sheen" id="auth3dSheen" aria-hidden="true"></div>
+              </div>
+              <div class="hero3d-ring hero3d-ring-inner" id="auth3dRingInner" aria-hidden="true"></div>
+              <div class="hero3d-float-chip auth-chip-1" aria-hidden="true">
+                <span class="chip-dot emerald"></span>
+                <span><strong>0.00</strong> Variance</span>
+              </div>
+              <div class="hero3d-float-chip auth-chip-2" aria-hidden="true">
+                <span class="chip-dot teal"></span>
+                <span>HMAC Blind</span>
+              </div>
+              <div class="hero3d-float-chip auth-chip-3" aria-hidden="true">
+                <span class="chip-dot indigo"></span>
+                <span>EN &middot; HI &middot; KN</span>
+              </div>
+            </div>
+            <div class="hero3d-floor-shadow auth-floor-shadow" id="auth3dFloorShadow" aria-hidden="true"></div>
+          </div>
+
           <div class="auth-aside-metrics">
             <div><div class="aam-num">0.00</div><div class="aam-lbl">Probe bias variance</div></div>
-            <div><div class="aam-num">100%</div><div class="aam-lbl">Offline EN / HI / KN</div></div>
             <div><div class="aam-num">23</div><div class="aam-lbl">Indian UI languages</div></div>
+            <div><div class="aam-num">29/66</div><div class="aam-lbl">Tier-3 &gt; Tier-1 avg</div></div>
             <div><div class="aam-num">scrypt</div><div class="aam-lbl">Salted auth hashing</div></div>
           </div>
+          <div class="auth-scroll-hint" id="authScrollHint">Scroll or drag shield for 3D ↓</div>
         </aside>
+      </div>
+        </div>
+      </div>
+
+      <!-- Locked preview strip revealed smoothly on scroll (features stay locked until login) -->
+      <div class="auth-scroll-pillars" id="authScrollPillars">
+        <div class="auth-pillar-card">
+          <div class="auth-pillar-num">01</div>
+          <h3 class="auth-pillar-title">Adaptive &amp; Blind Scoring</h3>
+          <p class="auth-pillar-desc">Sign in to take IRT-lite Python &amp; SQL challenges plus calibrated EN, HI, and Kannada open prompts with zero demographic inputs.</p>
+        </div>
+        <div class="auth-pillar-card">
+          <div class="auth-pillar-num">02</div>
+          <h3 class="auth-pillar-title">Tamper-Proof Credentials</h3>
+          <p class="auth-pillar-desc">Generate HMAC-SHA256 blind skill badges omitting college tier, marks, gender, and home language.</p>
+        </div>
+        <div class="auth-pillar-card">
+          <div class="auth-pillar-num">03</div>
+          <h3 class="auth-pillar-title">Student &amp; Employer Portals</h3>
+          <p class="auth-pillar-desc">One shared directory connecting verified learners and blind-screening recruiters, plus 2G mode and Ask AI.</p>
+        </div>
+      </div>
+      <div class="auth-back-row">
+        <button type="button" class="btn btn-primary btn-sm" id="authBackTopBtn">Back to Sign In ↑</button>
       </div>
     </section>
 

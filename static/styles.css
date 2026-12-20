@@ -71,7 +71,7 @@ html {
 html, body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg);
   background-image:
     radial-gradient(ellipse 75% 42% at 50% -14%, rgba(20, 184, 166, 0.14), transparent 65%),
@@ -3281,7 +3281,7 @@ body[data-auth="false"] #askAiDrawer {
 
 /* Crisp Auth Split screen on light SaaS canvas */
 body[data-mode="auth"] .auth-split {
-  margin-top: 22px;
+  margin: 4px auto 12px;
 }
 
 body[data-mode="auth"] .auth-aside {
@@ -3558,7 +3558,7 @@ body[data-mode="landing"] .hero-skip-btn:hover {
     rgba(94, 234, 212, 0.2) 38%,
     rgba(255, 255, 255, 0) 72%
   );
-  mix-blend-mode: screen;
+  mix-blend-mode: normal;
   transform: translate3d(-20%, 0, 12px);
   opacity: 0.34;
   pointer-events: none;
@@ -3895,6 +3895,193 @@ body[data-low-data="true"] .hero3d-mini-card {
   .hero3d-mini-card {
     padding: 11px 8px;
   }
+}
+
+/* =========================================================================
+ * Login Screen 3D Scroll Shield Showcase (Active while logged out)
+ * ========================================================================= */
+html:has(body[data-mode="auth"]),
+body[data-mode="auth"] {
+  overflow-x: clip;
+}
+
+.auth-scroll-track {
+  position: relative;
+  min-height: 165vh;
+}
+
+.auth-sticky-stage {
+  position: sticky;
+  top: 72px;
+  padding-top: 8px;
+}
+
+.auth-3d-aside {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 28px 30px 22px;
+  cursor: grab;
+  perspective: 1100px;
+}
+
+.auth-3d-aside.is-dragging {
+  cursor: grabbing;
+}
+
+.auth-3d-particles {
+  opacity: 0.85;
+}
+
+.auth-3d-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-3d-aside .auth-aside-title {
+  margin: 10px 0 6px;
+  font-size: 1.48rem;
+}
+
+.auth-3d-aside .auth-aside-sub {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.auth-3d-scene {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 235px;
+  perspective: 1050px;
+  user-select: none;
+}
+
+.auth-3d-rig {
+  width: min(215px, 56vw);
+  aspect-ratio: 1 / 1;
+}
+
+.auth-chip-1 { top: -2%; left: -12%; transform: translateZ(72px); font-size: 0.69rem; padding: 5px 10px; }
+.auth-chip-2 { top: 44%; right: -14%; transform: translateZ(84px); font-size: 0.69rem; padding: 5px 10px; }
+.auth-chip-3 { bottom: 2%; left: -4%; transform: translateZ(64px); font-size: 0.69rem; padding: 5px 10px; }
+
+.auth-floor-shadow {
+  width: 170px;
+  height: 20px;
+  margin-top: -6px;
+  background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.34) 0%, rgba(15, 23, 42, 0.35) 55%, transparent 78%);
+}
+
+.auth-3d-aside .auth-aside-metrics {
+  position: relative;
+  z-index: 2;
+  margin-top: 2px;
+  padding-top: 14px;
+  gap: 12px 18px;
+}
+
+.auth-3d-aside .aam-num {
+  font-size: 1.25rem;
+}
+
+.auth-scroll-hint {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #5eead4;
+  letter-spacing: 0.02em;
+  will-change: opacity;
+}
+
+.auth-scroll-pillars {
+  position: relative;
+  z-index: 3;
+  max-width: 1040px;
+  margin: 26px auto 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  will-change: transform, opacity;
+}
+
+.auth-pillar-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px 20px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.auth-pillar-num {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #e6f7f5;
+  color: #0f766e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-pillar-title {
+  margin: 12px 0 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.auth-pillar-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.54;
+  color: #475569;
+}
+
+.auth-back-row {
+  text-align: center;
+  margin: 10px 0 28px;
+}
+
+/* 2G / Low-Data Mode collapses Login 3D track & disables FX */
+body[data-low-data="true"] .auth-scroll-track {
+  min-height: 0 !important;
+}
+
+body[data-low-data="true"] .auth-sticky-stage {
+  position: relative !important;
+  top: 0 !important;
+}
+
+body[data-low-data="true"] .auth-3d-rig,
+body[data-low-data="true"] .auth-scroll-pillars {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+body[data-low-data="true"] .auth-3d-particles,
+body[data-low-data="true"] .auth-scroll-hint {
+  display: none !important;
+}
+
+@media (max-width: 980px) {
+  .auth-scroll-track { min-height: 0; }
+  .auth-sticky-stage { position: relative; top: 0; }
+  .auth-scroll-pillars { grid-template-columns: 1fr; }
+  .auth-3d-scene { min-height: 200px; }
+  .auth-chip-1 { left: -4%; }
+  .auth-chip-2 { right: -4%; }
+  .auth-chip-3 { left: 2%; }
 }
 
 /* Printable Blind Skill Badge (clean high-contrast print output) */
