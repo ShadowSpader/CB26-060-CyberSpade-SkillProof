@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#07090E" />
   <link rel="manifest" href="/static/manifest.json" />
   <title>SkillProof — Where Ability Waits to Be Seen (CB26-060)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 5l9 4v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V9l9-4z' fill='%230D9488'/%3E%3Cpath d='M12 16l3 3 5-5.5' stroke='%23ffffff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -87,101 +87,214 @@
     <div id="globalError" class="banner banner-crimson hidden mb-2" role="alert"></div>
 
     <!-- ================================================================
-         MODE 0: LANDING PAGE
+         MODE 0: FLAGSHIP EDITORIAL LANDING PAGE
          ================================================================ -->
-    <section id="mode-landing" class="portal-mode">
-      <div class="landing-hero">
-        <div>
-          <span class="hero-eyebrow">CODEBHARAT 2026 · PS3 · THE UNPROVEN TALENT</span>
-          <h1 class="landing-title">Where Ability Waits to Be Seen.</h1>
-          <p class="landing-sub">
-            SkillProof connects unproven students and forward-thinking employers through adaptive skill assessments, blind English / Hindi / Kannada scoring, low-data learning roadmaps, and tamper-proof HMAC-SHA256 credentials — running 100% locally offline.
+    <section id="mode-landing" class="portal-mode web-landing">
+      <!-- A. Asymmetric Light-Canvas Hero + Floating Live Product Mockup -->
+      <div class="web-hero">
+        <div class="web-hero-copy">
+          <div class="web-eyebrow"><span class="eyebrow-dot"></span> CODEBHARAT 2026 &middot; PS3 &middot; THE UNPROVEN TALENT</div>
+          <h1 class="web-display">Hire for proven ability, <span class="accent-grad">not college pedigree.</span></h1>
+          <p class="web-lead">
+            SkillProof connects overlooked students and skill-first employers through adaptive assessments, blind English / Hindi / Kannada scoring, low-data roadmaps, and tamper-proof credentials.
           </p>
-          <div class="btn-row mt-3">
-            <button type="button" class="btn btn-teal-lg" id="landingGetStartedBtn">Get Started as Student →</button>
-            <button type="button" class="btn btn-ghost-light" id="landingStudentLoginBtn">Student Login</button>
-            <button type="button" class="btn btn-ghost-light" id="landingEmployerLoginBtn">Employer Login</button>
+          <div class="btn-row web-cta-row">
+            <button type="button" class="btn btn-ink-lg" id="landingGetStartedBtn">Get Started as Student →</button>
+            <button type="button" class="btn btn-soft-lg" id="landingOpenLabBtn">Explore 5-Module Lab</button>
           </div>
-          <div class="story-stats mt-3">
-            <span class="hero-stat-pill"><strong id="lpLearners">120+</strong> learners connected</span>
-            <span class="hero-stat-pill"><strong id="lpOpps">4</strong> active opportunities</span>
-            <span class="hero-stat-pill"><strong id="lpHidden">29/66</strong> Tier-3 beat Tier-1 avg</span>
-            <span class="hero-stat-pill"><strong>0.00</strong> probe bias variance</span>
+          <div class="web-trust-line">
+            <button type="button" class="text-link" id="landingStudentLoginBtn">Student Login</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="text-link" id="landingEmployerLoginBtn">Employer Login</button>
+            <span aria-hidden="true">·</span>
+            <span>Works offline · Zero paid APIs · 22 Indian languages + English</span>
           </div>
         </div>
-        <div class="landing-hero-card">
-          <div class="xs fw-700" style="color:#5eead4; letter-spacing:0.06em;">LIVE PLATFORM PROOF</div>
-          <div class="mt-2 stack-sm" id="landingSpotlightList"></div>
-          <button type="button" class="btn btn-outline btn-sm mt-2" style="width:100%;" id="landingOpenLabBtn">
-            Open Fairness &amp; Verification Lab →
-          </button>
-        </div>
-      </div>
 
-      <div class="mt-3">
-        <h2 class="section-heading">How SkillProof Works</h2>
-        <div class="grid grid-4">
-          <div class="card">
-            <div class="step-pill">STEP 1</div>
-            <h3 class="card-title mt-1">Build Evidence Profile</h3>
-            <p class="small muted mt-1">Students register with academic details, projects, GitHub, certifications, and self-reported skills.</p>
-          </div>
-          <div class="card">
-            <div class="step-pill">STEP 2</div>
-            <h3 class="card-title mt-1">Prove Ability (EN/HI/KN)</h3>
-            <p class="small muted mt-1">Complete an IRT-lite adaptive quiz and blind open-ended explanation — scored purely on reasoning.</p>
-          </div>
-          <div class="card">
-            <div class="step-pill">STEP 3</div>
-            <h3 class="card-title mt-1">Grow &amp; Certify</h3>
-            <p class="small muted mt-1">Follow prerequisite-ordered free roadmaps and earn a tamper-proof blinded HMAC-SHA256 credential.</p>
-          </div>
-          <div class="card">
-            <div class="step-pill">STEP 4</div>
-            <h3 class="card-title mt-1">Blind Match &amp; Hire</h3>
-            <p class="small muted mt-1">Employers screen by verified skills, shortlist &amp; compare candidates, update stages, and send feedback.</p>
+        <div class="web-hero-visual" aria-label="Live SkillProof blind candidate card preview">
+          <div class="mockup-window">
+            <div class="mockup-topbar">
+              <div class="mockup-dots"><span></span><span></span><span></span></div>
+              <div class="mockup-url">skillproof.local/verify/blind-profile</div>
+              <span class="pill pill-emerald" style="font-size:0.65rem;padding:2px 8px;">Blind ON</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-head">
+                <div>
+                  <div class="xs subtle fw-700" style="letter-spacing:0.06em;">LIVE PLATFORM PROOF</div>
+                  <div class="fw-700" style="font-size:1.05rem;color:var(--navy);margin-top:2px;">Verified Hidden-Talent Cohort</div>
+                </div>
+                <span class="pill pill-teal">HMAC-SHA256</span>
+              </div>
+              <div class="mockup-redacted">
+                <span class="redact-chip">College: <em>omitted</em></span>
+                <span class="redact-chip">Marks: <em>omitted</em></span>
+                <span class="redact-chip">Gender: <em>omitted</em></span>
+              </div>
+              <div class="mt-2 stack-sm" id="landingSpotlightList"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-2 mt-3">
-        <div class="card" style="border-top: 4px solid var(--teal);">
-          <span class="pill pill-teal">For Students &amp; Freshers</span>
-          <h3 class="card-title mt-2" style="font-size:1.15rem;">Get hired for what you can do — not your college tag.</h3>
-          <ul class="reason-list mt-2">
-            <li>Demonstrate real skill in English, Hindi (हिन्दी), or Kannada (ಕನ್ನಡ).</li>
-            <li>Separate verified ability from self-claims with clear feedback bullets.</li>
-            <li>Low-data, week-by-week free roadmaps tailored to your connectivity &amp; hours.</li>
-            <li>Apply directly to employers, track every stage, and receive evaluation feedback.</li>
-          </ul>
-          <div class="btn-row mt-3">
-            <button type="button" class="btn btn-primary" id="benefitStudentRegBtn">Create Student Account</button>
-            <button type="button" class="btn btn-outline" id="benefitStudentLogBtn">Student Login</button>
+      <!-- B. Full-Bleed Dark Proof Metrics Band -->
+      <div class="full-bleed proof-band">
+        <div class="proof-band-inner">
+          <div class="proof-stat">
+            <div class="proof-num" id="lpLearners">120+</div>
+            <div class="proof-label">Learners in shared directory</div>
+          </div>
+          <div class="proof-stat">
+            <div class="proof-num" id="lpHidden">29/66</div>
+            <div class="proof-label">Tier-3 beat Tier-1 average &theta;</div>
+          </div>
+          <div class="proof-stat">
+            <div class="proof-num">0.00</div>
+            <div class="proof-label">Demographic probe variance</div>
+          </div>
+          <div class="proof-stat">
+            <div class="proof-num" id="lpOpps">4</div>
+            <div class="proof-label">Active skill-first roles</div>
           </div>
         </div>
-        <div class="card" style="border-top: 4px solid var(--navy);">
-          <span class="pill pill-navy">For Employers &amp; Recruiters</span>
-          <h3 class="card-title mt-2" style="font-size:1.15rem;">Discover overlooked talent with verified skill proof.</h3>
-          <ul class="reason-list mt-2">
-            <li>Post skill-first opportunities with minimum proficiency levels &amp; deadlines.</li>
-            <li>Search and filter every learner by verified skills, projects, and growth.</li>
-            <li>Blind Screening hides college name, tier, and grades during initial review.</li>
-            <li>Shortlist, compare 2–4 candidates side-by-side, update status &amp; share feedback.</li>
-          </ul>
-          <div class="btn-row mt-3">
-            <button type="button" class="btn btn-navy" id="benefitEmployerRegBtn">Create Employer Account</button>
-            <button type="button" class="btn btn-outline" id="benefitEmployerLogBtn">Employer Login</button>
+      </div>
+
+      <!-- C. Editorial Horizontal How It Works (Clean Top Rules, No Box Grid) -->
+      <section class="web-section">
+        <div class="web-section-head">
+          <div class="web-kicker">How SkillProof Works</div>
+          <h2 class="web-h2">From unproven student to verified hire in four steps.</h2>
+        </div>
+        <div class="editorial-steps">
+          <div class="ed-step">
+            <div class="ed-num">01</div>
+            <h3 class="ed-title">Build Evidence Profile</h3>
+            <p class="ed-desc">Students register with academic details, projects, GitHub links, certifications, and self-reported skills.</p>
+          </div>
+          <div class="ed-step">
+            <div class="ed-num">02</div>
+            <h3 class="ed-title">Prove Ability (EN/HI/KN)</h3>
+            <p class="ed-desc">Complete an IRT-lite adaptive quiz and blind open-ended explanation — scored purely on reasoning.</p>
+          </div>
+          <div class="ed-step">
+            <div class="ed-num">03</div>
+            <h3 class="ed-title">Grow &amp; Certify</h3>
+            <p class="ed-desc">Follow prerequisite-ordered free roadmaps and earn a tamper-proof blinded HMAC-SHA256 credential.</p>
+          </div>
+          <div class="ed-step">
+            <div class="ed-num">04</div>
+            <h3 class="ed-title">Blind Match &amp; Hire</h3>
+            <p class="ed-desc">Employers screen by verified skills, shortlist &amp; compare candidates, update stages, and send feedback.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. Alternating Feature Showcases (Students & Employers) -->
+      <section class="web-section alt-showcase">
+        <div class="showcase-row">
+          <div class="showcase-copy">
+            <span class="web-kicker teal">For Students &amp; Freshers</span>
+            <h2 class="web-h2">Get hired for what you can do — not your college tag.</h2>
+            <p class="web-p">SkillProof separates verified ability from self-claims, builds low-data free roadmaps around your connectivity, and puts every application update in one place.</p>
+            <ul class="clean-checklist">
+              <li>Demonstrate real skill in English, Hindi (हिन्दी), or Kannada (ಕನ್ನಡ).</li>
+              <li>Separate verified ability from self-claims with clear feedback bullets.</li>
+              <li>Low-data, week-by-week free roadmaps tailored to your connectivity &amp; hours.</li>
+              <li>Apply directly to employers, track every stage, and receive evaluation feedback.</li>
+            </ul>
+            <div class="btn-row mt-3">
+              <button type="button" class="btn btn-primary" id="benefitStudentRegBtn">Create Student Account</button>
+              <button type="button" class="btn btn-ghost" id="benefitStudentLogBtn">Student Login →</button>
+            </div>
+          </div>
+          <div class="showcase-art">
+            <div class="art-card">
+              <div class="art-card-head">
+                <span class="fw-700 small">Verified Skill Snapshot</span>
+                <span class="pill pill-emerald">Task-Verified</span>
+              </div>
+              <div class="art-skill-row">
+                <div><div class="fw-700 small">S01 · Python</div><div class="xs subtle">Adaptive IRT-lite quiz</div></div>
+                <span class="pill pill-teal">Level 3 · Strong</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:75%"></div></div>
+              <div class="art-skill-row mt-2">
+                <div><div class="fw-700 small">S05 · SQL</div><div class="xs subtle">Kannada open prompt</div></div>
+                <span class="pill pill-teal">Level 3 · Strong</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:75%"></div></div>
+              <div class="art-skill-row mt-2">
+                <div><div class="fw-700 small">S04 · Git &amp; Version Control</div><div class="xs subtle">Week 1 low-data roadmap</div></div>
+                <span class="pill pill-amber">In Progress</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill amber" style="width:40%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-row reverse">
+          <div class="showcase-art">
+            <div class="art-card dark-art">
+              <div class="art-card-head">
+                <span class="fw-700 small" style="color:#fff;">Blind Candidate Comparison</span>
+                <span class="pill pill-emerald">0 Proxies Shown</span>
+              </div>
+              <div class="art-cmp-grid">
+                <div class="art-cmp-col">
+                  <div class="xs" style="color:#5eead4;font-weight:700;">CANDIDATE L089</div>
+                  <div class="art-cmp-big">93%</div>
+                  <div class="xs" style="color:#94a3b8;">Verified accuracy</div>
+                  <div class="art-redact-bar mt-2"></div>
+                </div>
+                <div class="art-cmp-col">
+                  <div class="xs" style="color:#5eead4;font-weight:700;">CANDIDATE L019</div>
+                  <div class="art-cmp-big">86%</div>
+                  <div class="xs" style="color:#94a3b8;">Verified accuracy</div>
+                  <div class="art-redact-bar mt-2"></div>
+                </div>
+              </div>
+              <div class="xs mt-2" style="color:#94a3b8;">College name, tier &amp; academic marks remain hidden until you decide to advance.</div>
+            </div>
+          </div>
+          <div class="showcase-copy">
+            <span class="web-kicker">For Employers &amp; Recruiters</span>
+            <h2 class="web-h2">Discover overlooked talent with verified skill proof.</h2>
+            <p class="web-p">Stop losing great engineers to arbitrary college-tier filters. Browse verified learners, shortlist &amp; compare candidates side-by-side, and send actionable hiring feedback.</p>
+            <ul class="clean-checklist">
+              <li>Post skill-first opportunities with minimum proficiency levels &amp; deadlines.</li>
+              <li>Search and filter every learner by verified skills, projects, and growth.</li>
+              <li>Blind Screening hides college name, tier, and grades during initial review.</li>
+              <li>Shortlist, compare 2–4 candidates side-by-side, update status &amp; share feedback.</li>
+            </ul>
+            <div class="btn-row mt-3">
+              <button type="button" class="btn btn-navy" id="benefitEmployerRegBtn">Create Employer Account</button>
+              <button type="button" class="btn btn-ghost" id="benefitEmployerLogBtn">Employer Login →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Full-Bleed Bottom CTA -->
+      <div class="full-bleed bottom-cta-band">
+        <div class="bottom-cta-inner">
+          <div>
+            <h2 class="cta-title">Ready to prove ability — or discover it?</h2>
+            <p class="cta-sub">Create a student or recruiter account in seconds, or explore the 5-module fairness &amp; credential verification lab right away.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-teal-lg" id="ctaStudentBtn" onclick="document.getElementById('landingGetStartedBtn').click()">Launch Student Portal</button>
+            <button type="button" class="btn btn-ghost-light" id="ctaEmployerBtn" onclick="document.getElementById('landingEmployerLoginBtn').click()">Recruiter Sign In</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         MODE 1: SEPARATE STUDENT & EMPLOYER AUTH
+         MODE 1: SPLIT-SCREEN SAAS AUTH
          ================================================================ -->
     <section id="mode-auth" class="portal-mode hidden">
-      <div class="auth-shell">
-        <div class="card">
+      <div class="auth-split">
+        <div class="card auth-form-card">
           <div class="card-header">
             <div>
               <span class="pill pill-teal" id="authRolePill">STUDENT PORTAL</span>
@@ -345,34 +458,48 @@
             </div>
           </form>
         </div>
+        <aside class="auth-aside">
+          <div class="web-eyebrow dark-eye"><span class="eyebrow-dot"></span> TRUST &amp; FAIRNESS</div>
+          <h2 class="auth-aside-title">Ability shouldn&rsquo;t wait on a college brand.</h2>
+          <p class="auth-aside-sub">Every SkillProof profile separates observed task proof from paper proxies — keeping assessments blind, portable, and tamper-evident.</p>
+          <div class="auth-aside-metrics">
+            <div><div class="aam-num">0.00</div><div class="aam-lbl">Probe bias variance</div></div>
+            <div><div class="aam-num">100%</div><div class="aam-lbl">Offline EN / HI / KN</div></div>
+            <div><div class="aam-num">23</div><div class="aam-lbl">Indian UI languages</div></div>
+            <div><div class="aam-num">scrypt</div><div class="aam-lbl">Salted auth hashing</div></div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- ================================================================
-         MODE 2: STUDENT DASHBOARD (7 sections)
+         MODE 2: STUDENT DASHBOARD — SIDEBAR APP SHELL
          ================================================================ -->
     <section id="mode-student" class="portal-mode hidden">
-      <div class="hero-strip">
-        <div>
-          <span class="pill pill-teal">STUDENT PORTAL</span>
-          <h1 class="view-title mt-1" id="stuWelcomeTitle">My Student Dashboard</h1>
-          <p class="view-desc" id="stuWelcomeSub">Manage your profile, verify skills, track growth, and apply to skill-first roles.</p>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline btn-sm" id="stuOpenLabBtn">Fairness &amp; Verifier Lab</button>
-          <button type="button" class="btn btn-primary btn-sm" id="stuQuickAssessBtn">Take Assessment →</button>
-        </div>
-      </div>
-
-      <div class="portal-tabs mb-2" id="studentTabs">
-        <button type="button" class="portal-tab active" data-stu-tab="profile">A. My Profile</button>
-        <button type="button" class="portal-tab" data-stu-tab="skills">B. My Skills</button>
-        <button type="button" class="portal-tab" data-stu-tab="assess">C. Adaptive Assessment</button>
-        <button type="button" class="portal-tab" data-stu-tab="growth">D. My Growth</button>
-        <button type="button" class="portal-tab" data-stu-tab="opps">E. Opportunities</button>
-        <button type="button" class="portal-tab" data-stu-tab="apps">F. Applications</button>
-        <button type="button" class="portal-tab" data-stu-tab="feedback">G. Feedback</button>
-      </div>
+      <div class="app-shell">
+        <aside class="app-sidebar">
+          <div class="sidebar-eyebrow">STUDENT PORTAL</div>
+          <nav class="sidebar-nav" id="studentTabs" aria-label="Student Navigation">
+            <button type="button" class="portal-tab sidebar-link active" data-stu-tab="profile">A. My Profile</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="skills">B. My Skills</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="assess">C. Adaptive Assessment</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="growth">D. My Growth</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="opps">E. Opportunities</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="apps">F. Applications</button>
+            <button type="button" class="portal-tab sidebar-link" data-stu-tab="feedback">G. Feedback</button>
+          </nav>
+          <div class="sidebar-footer">
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="stuQuickAssessBtn">Take Assessment →</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" id="stuOpenLabBtn">Fairness &amp; Verifier Lab</button>
+          </div>
+        </aside>
+        <div class="app-workspace">
+          <div class="workspace-head">
+            <div>
+              <h1 class="view-title" id="stuWelcomeTitle">My Student Dashboard</h1>
+              <p class="view-desc" id="stuWelcomeSub">Manage your profile, verify skills, track growth, and apply to skill-first roles.</p>
+            </div>
+          </div>
 
       <!-- A. My Profile -->
       <div id="stu-tab-profile" class="stu-panel card">
@@ -564,31 +691,38 @@
         </div>
         <div id="stuFeedbackList" class="stack-md"></div>
       </div>
+        </div><!-- /.app-workspace -->
+      </div><!-- /.app-shell -->
     </section>
 
     <!-- ================================================================
-         MODE 3: EMPLOYER DASHBOARD (5 sections + Candidate Modal)
+         MODE 3: EMPLOYER DASHBOARD — SIDEBAR APP SHELL
          ================================================================ -->
     <section id="mode-employer" class="portal-mode hidden">
-      <div class="hero-strip">
-        <div>
-          <span class="pill pill-navy">EMPLOYER / RECRUITER PORTAL</span>
-          <h1 class="view-title mt-1" id="empWelcomeTitle">Recruiter Dashboard</h1>
-          <p class="view-desc" id="empWelcomeSub">Discover students by verified ability, shortlist &amp; compare candidates, and sync hiring feedback.</p>
-        </div>
-        <button type="button" class="toggle-pill" id="empBlindToggle" aria-pressed="true">
-          <span class="toggle-switch" aria-hidden="true"></span>
-          <span id="empBlindLabel">Blind Screening ON</span>
-        </button>
-      </div>
-
-      <div class="portal-tabs mb-2" id="employerTabs">
-        <button type="button" class="portal-tab active" data-emp-tab="overview">A. Overview</button>
-        <button type="button" class="portal-tab" data-emp-tab="create-opp">B. Create Opportunity</button>
-        <button type="button" class="portal-tab" data-emp-tab="discover">C. Discover Students</button>
-        <button type="button" class="portal-tab" data-emp-tab="shortlist">D. Shortlisted Candidates</button>
-        <button type="button" class="portal-tab" data-emp-tab="apps">E. Applications &amp; Profile</button>
-      </div>
+      <div class="app-shell">
+        <aside class="app-sidebar">
+          <div class="sidebar-eyebrow">EMPLOYER / RECRUITER PORTAL</div>
+          <nav class="sidebar-nav" id="employerTabs" aria-label="Employer Navigation">
+            <button type="button" class="portal-tab sidebar-link active" data-emp-tab="overview">A. Overview</button>
+            <button type="button" class="portal-tab sidebar-link" data-emp-tab="create-opp">B. Create Opportunity</button>
+            <button type="button" class="portal-tab sidebar-link" data-emp-tab="discover">C. Discover Students</button>
+            <button type="button" class="portal-tab sidebar-link" data-emp-tab="shortlist">D. Shortlisted Candidates</button>
+            <button type="button" class="portal-tab sidebar-link" data-emp-tab="apps">E. Applications &amp; Profile</button>
+          </nav>
+          <div class="sidebar-footer">
+            <button type="button" class="toggle-pill" id="empBlindToggle" aria-pressed="true" style="width:100%;justify-content:center;">
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span id="empBlindLabel">Blind Screening ON</span>
+            </button>
+          </div>
+        </aside>
+        <div class="app-workspace">
+          <div class="workspace-head">
+            <div>
+              <h1 class="view-title" id="empWelcomeTitle">Recruiter Dashboard</h1>
+              <p class="view-desc" id="empWelcomeSub">Discover students by verified ability, shortlist &amp; compare candidates, and sync hiring feedback.</p>
+            </div>
+          </div>
 
       <!-- A. Overview -->
       <div id="emp-tab-overview" class="emp-panel stack-lg">
@@ -713,6 +847,8 @@
           </form>
         </div>
       </div>
+        </div><!-- /.app-workspace -->
+      </div><!-- /.app-shell -->
     </section>
 
     <!-- Candidate Profile Modal -->
