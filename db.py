@@ -356,7 +356,7 @@ def init_db() -> None:
                 (
                     "OPP-J01", "EMP-001", "CyberSpade Tech",
                     "Junior Software Developer",
-                    "Build clean Python APIs, query SQL databases, use Git, and fix bugs. Zero college-tier filter — skill evidence first.",
+                    "Build clean Python APIs, query SQL databases, use Git, and fix bugs. Zero college-tier filter - skill evidence first.",
                     [{"skill_id": "S01", "min_level": 2}, {"skill_id": "S05", "min_level": 2}, {"skill_id": "S04", "min_level": 2}, {"skill_id": "S07", "min_level": 2}],
                     "At least 1 Python script, database mini-project, or bug-report portfolio.",
                     "Open to all colleges, branches, and freshers.",

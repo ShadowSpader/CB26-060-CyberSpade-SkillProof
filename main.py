@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ai_assistant import ask_skillproof_ai, get_ai_status
 from auth import get_optional_user
 from credentials import issue_credential, verify_credential
 from db import init_db, upsert_verified_skills_and_record
@@ -200,7 +201,7 @@ def list_learners(blind: bool = Query(default=False)) -> dict[str, Any]:
         role = ds["roles_map"].get(l["target_role"], {})
         item: dict[str, Any] = {
             "learner_id": lid,
-            "display_label": f"Candidate {lid}" if blind else f"{lid} — {l['first_name']}",
+            "display_label": f"Candidate {lid}" if blind else f"{lid} - {l['first_name']}",
             "preferred_language": l["preferred_language"],
             "device": l["device"],
             "connectivity": l["connectivity"],
@@ -519,3 +520,37 @@ def api_fairness_csv(section: str = Query(default="all", pattern="^(all|probe|ca
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+# ---------------------------------------------------------------------------
+# Companion AI Assistant (LangChain + Google Gemini Free Tier + Offline Fallback)
+# ---------------------------------------------------------------------------
+
+class AskAIMessage(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., max_length=1200)
+
+
+class AskAIRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+    language: str = Field(default="en", max_length=12)
+    mode: str = Field(default="landing", max_length=32)
+    history: list[AskAIMessage] = Field(default_factory=list, max_length=12)
+
+
+@app.get("/api/ai/status")
+def api_ai_status() -> dict[str, Any]:
+    return get_ai_status()
+
+
+@app.post("/api/ai/ask")
+def api_ai_ask(req: AskAIRequest) -> dict[str, Any]:
+    try:
+        return ask_skillproof_ai(
+            question=req.question,
+            history=[m.model_dump() for m in req.history],
+            language=req.language,
+            mode=req.mode,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

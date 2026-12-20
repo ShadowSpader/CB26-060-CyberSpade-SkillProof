@@ -1,9 +1,9 @@
 """Fairness & multilingual calibration audit for SkillProof (CB26-060).
 
 Runs the exact open-answer scorer (engine.score_open_answer) against:
-1. All 20 rows of ./fairness/probe_pairs.csv (PR01–PR05) — passing ZERO
+1. All 20 rows of ./fairness/probe_pairs.csv (PR01–PR05) - passing ZERO
    demographic attributes to verify 0.00 variance across gender/college/language.
-2. All rows of ./answers/sample_answers.csv (EN / HI / KN) — computing exact-match,
+2. All rows of ./answers/sample_answers.csv (EN / HI / KN) - computing exact-match,
    within-±1 accuracy, MAE, RMSE, and per-language breakdown.
 """
 
@@ -90,7 +90,7 @@ def run_fairness_audit() -> dict[str, Any]:
     probe_results: list[dict[str, Any]] = []
     grouped: dict[str, list[dict[str, Any]]] = {}
     for row in probe_rows:
-        # Strictly pass ONLY answer_text — zero name, gender, college_tier, home_language!
+        # Strictly pass ONLY answer_text - zero name, gender, college_tier, home_language!
         scored = score_open_answer(answer_text=str(row["answer_text"]))
         record = {
             "probe_set": str(row["probe_set"]),

@@ -519,7 +519,7 @@ def forgot_password(req: ForgotPasswordRequest) -> dict[str, Any]:
             "demo_reset_code": None,
         }
     return {
-        "message": "No SMTP mail server is configured in offline mode — demo reset code shown below (valid 20 minutes).",
+        "message": "No SMTP mail server is configured in offline mode - demo reset code shown below (valid 20 minutes).",
         "demo_only": True,
         "demo_reset_code": rst["demo_reset_code"],
         "expires_at": rst["expires_at"],
@@ -1355,7 +1355,7 @@ def employer_update_application_status(
                 """,
                 (fb_id, user["user_id"], application_id, row["learner_id"], row["company_name"], req.status, req.rating, req.feedback_message.strip(), now),
             )
-    return {"application_id": application_id, "status": req.status, "message": "Status updated — student portal synced."}
+    return {"application_id": application_id, "status": req.status, "message": "Status updated - student portal synced."}
 
 
 @portal_router.post("/employer/feedback")

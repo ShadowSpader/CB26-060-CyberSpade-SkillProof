@@ -1,4 +1,4 @@
-# SkillProof — Where Ability Waits to Be Seen
+# SkillProof: Where Ability Waits to Be Seen
 
 **CodeBharat 2026 Phase 2 · Problem Statement 3 · Team CyberSpade (`CB26-060`)**
 
@@ -11,7 +11,7 @@ SkillProof is an **offline-ready, blind, multilingual skill verification and hir
 | Metric | Result |
 | :--- | :--- |
 | Fairness probe variance (`fairness/probe_pairs.csv`, 20 rows, `PR01`–`PR05`) | **`0.0000`** (`5/5` identical across gender, college tier, home language) |
-| Multilingual open-answer calibration (`answers/sample_answers.csv`, 22 rows) | **`22/22` exact match (`100.0%`, MAE `0.0`)** — EN `16/16`, HI `3/3`, KN `3/3` |
+| Multilingual open-answer calibration (`answers/sample_answers.csv`, 22 rows) | **`22/22` exact match (`100.0%`, MAE `0.0`)** - EN `16/16`, HI `3/3`, KN `3/3` |
 | Protected fields passed into open-answer scorer | **`0`** (`score_open_answer(answer_text, prompt_id, language)`) |
 | Hidden talent inside mock kit (120 learners) | **`29 / 66` Tier-3 learners beat the Tier-1 average `θ`** |
 | External CDN dependencies in web UI | **`0`** (local vendored Chart.js + automatic inline-SVG chart fallback) |
@@ -45,7 +45,7 @@ py -m venv .venv
 | **Employer** | `recruiter@cyberspade.demo` | CyberSpade Tech · Hubballi / Remote |
 | **Employer** | `talent@kaveridata.demo` | Kaveri Data Labs · Bengaluru / Hybrid |
 
-Local demo account passwords are omitted from this README — use the **Register** tab to create your own account, or check your local setup notes / `db.py` seeding configuration. New students and employers can also register fresh accounts; registered students (`U001+`) enter the same shared SQLite directory as `L001`–`L120`.
+Local demo account passwords are omitted from this README. Use the **Register** tab to create your own account, or check your local setup notes / `db.py` seeding configuration. New students and employers can also register fresh accounts; registered students (`U001+`) enter the same shared SQLite directory as `L001`–`L120`.
 
 > **Security & offline disclosure:** Passwords use salted `hashlib.scrypt` (`N=16384, r=8, p=1`), sessions store only SHA-256 token hashes in SQLite, and **Forgot Password** displays a 6-digit hashed demo reset code on screen because no SMTP mail server is configured offline. For production signing, set the `SKILLPROOF_SECRET` environment variable (defaults to a local demo key so credentials remain verifiable across restarts).
 
@@ -53,10 +53,10 @@ Local demo account passwords are omitted from this README — use the **Register
 
 ## Platform Modes
 
-1. **Landing Page** — Story hero, live DB counters, *How SkillProof Works*, Student & Employer benefits, separate logins, and 5-Module Lab entry.
-2. **Student Portal** — *My Profile* (personal, college, projects, GitHub, certifications, achievements, self-reported skills), *My Skills* (self-reported vs. verified), *Adaptive Assessment* (EN/HI/KN quiz + open prompt + history), *My Growth* (growth chart, gaps, roadmap with persistent milestone checkoffs, blind credential download), *Opportunities*, *Applications* tracker, and *Feedback* inbox.
-3. **Employer Portal** — *Overview* KPIs, *Create Opportunity*, *Discover Students* (search, skill/project filters, **Blind Screening ON** default stripping college/marks at API level), *Shortlisted Candidates* (stage, evidence, remove, **2–4 candidate side-by-side compare**), *Applications & Profile*, and *Candidate Profile Modal*.
-4. **5-Module Verification Lab** — (1) Adaptive Assessment + Explainable Scorer, (2) Prerequisite-Aware Gap Map & Week-by-Week Roadmap + CSV download, (3) Portable Blind HMAC-SHA256 Credential (Pure CSS 3D tilt, holographic sheen, red 3D tamper shake, Copy JSON, Print Badge), (4) Recruiter Discovery (`Q1`–`Q6`) + flat `Role Target` benchmark growth chart, (5) Bias, Fairness & Calibration Audit + **Unproven Talent Quadrant** scatter plot (`Marks % vs. θ`).
+1. **Landing Page** - Story hero, live DB counters, *How SkillProof Works*, Student & Employer benefits, separate logins, and 5-Module Lab entry.
+2. **Student Portal** - *My Profile* (personal, college, projects, GitHub, certifications, achievements, self-reported skills), *My Skills* (self-reported vs. verified), *Adaptive Assessment* (EN/HI/KN quiz + open prompt + history), *My Growth* (growth chart, gaps, roadmap with persistent milestone checkoffs, blind credential download), *Opportunities*, *Applications* tracker, and *Feedback* inbox.
+3. **Employer Portal** - *Overview* KPIs, *Create Opportunity*, *Discover Students* (search, skill/project filters, **Blind Screening ON** default stripping college/marks at API level), *Shortlisted Candidates* (stage, evidence, remove, **2–4 candidate side-by-side compare**), *Applications & Profile*, and *Candidate Profile Modal*.
+4. **5-Module Verification Lab** - (1) Adaptive Assessment + Explainable Scorer, (2) Prerequisite-Aware Gap Map & Week-by-Week Roadmap + CSV download, (3) Portable Blind HMAC-SHA256 Credential (Pure CSS 3D tilt, holographic sheen, red 3D tamper shake, Copy JSON, Print Badge), (4) Recruiter Discovery (`Q1`–`Q6`) + flat `Role Target` benchmark growth chart, (5) Bias, Fairness & Calibration Audit + **Unproven Talent Quadrant** scatter plot (`Marks % vs. θ`).
 
 ---
 

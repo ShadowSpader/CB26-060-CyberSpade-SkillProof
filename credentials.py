@@ -71,7 +71,7 @@ def issue_credential(
     preferred_language: str | None = None,  # Deprecated kwarg: ignored so home_language never leaks.
 ) -> dict[str, Any]:
     """Issue a blinded HMAC-SHA256 signed JSON credential."""
-    # Construct strict allow-list payload — demographic/college/marks/home_language are NEVER included.
+    # Construct strict allow-list payload - demographic/college/marks/home_language are NEVER included.
     _ = preferred_language
     clean_skills = [
         {
@@ -136,7 +136,7 @@ def verify_credential(json_text: str) -> dict[str, Any]:
     except json.JSONDecodeError as exc:
         return {
             "status": "INVALID",
-            "message": "Invalid JSON syntax — cannot parse credential.",
+            "message": "Invalid JSON syntax - cannot parse credential.",
             "tampered_reason": f"JSON error at line {exc.lineno}, column {exc.colno}: {exc.msg}",
             "verified_at": verified_at,
             "payload_summary": None,

@@ -162,7 +162,7 @@ PROMPT_SKILL_MAP: dict[str, list[str]] = {
     "P3": ["S07", "S17"],
 }
 
-# Artefact keywords give preliminary (max L1/L2) observed evidence — never claimed skills!
+# Artefact keywords give preliminary (max L1/L2) observed evidence - never claimed skills!
 ARTEFACT_SKILL_EVIDENCE: list[tuple[str, dict[str, int]]] = [
     ("3-page website", {"S03": 2, "S29": 1}),
     ("quiz game in javascript", {"S02": 2, "S29": 1}),
@@ -824,7 +824,7 @@ def submit_adaptive_answer(
 
 
 # ---------------------------------------------------------------------------
-# Explainable Multilingual Open-Answer Scorer (EN / HI / KN) — Strictly Blind
+# Explainable Multilingual Open-Answer Scorer (EN / HI / KN) - Strictly Blind
 # ---------------------------------------------------------------------------
 
 def _detect_script_language(text: str) -> str:
@@ -1163,7 +1163,7 @@ def score_open_answer(
 
     if lang in ("hi", "kn"):
         reasons.append(
-            f"Evaluated natively in {'Hindi' if lang == 'hi' else 'Kannada'} on reasoning concepts — zero penalty for language or length."
+            f"Evaluated natively in {'Hindi' if lang == 'hi' else 'Kannada'} on reasoning concepts - zero penalty for language or length."
         )
 
     return {
