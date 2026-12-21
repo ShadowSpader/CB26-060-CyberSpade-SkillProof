@@ -21,9 +21,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from runtime import ON_VERCEL, sqlite_path
+
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "skillproof.db"
+# Local: ./skillproof.db. Vercel: /tmp/skillproof.db (the project dir is read-only there and /tmp is
+# EPHEMERAL and per-instance, so this is a stop-gap only; use DATABASE_URL/PostgreSQL for persistence).
+DB_PATH = sqlite_path()
 _DB_LOCK = threading.RLock()
+_READY_LOCK = threading.Lock()
+_READY_FOR: str | None = None
 
 APPLICATION_STATUSES = (
     "Applied",
@@ -44,6 +50,24 @@ def hash_password_raw(password: str) -> str:
     salt = secrets.token_bytes(16)
     derived = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=32)
     return f"scrypt${salt.hex()}${derived.hex()}"
+
+
+def ensure_db_ready() -> None:
+    """Create the schema and seed data once per process (and once per DB target).
+
+    Called lazily on the first API request instead of at import/startup, so a database problem
+    can never crash the whole serverless function at cold start.
+    """
+    global _READY_FOR
+    target = str(DB_PATH)
+    if _READY_FOR == target:
+        return
+    with _READY_LOCK:
+        if _READY_FOR == target:
+            return
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        init_db()
+        _READY_FOR = target
 
 
 @contextmanager

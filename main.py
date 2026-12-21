@@ -13,14 +13,16 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ai_assistant import ask_skillproof_ai, get_ai_status
 from auth import get_optional_user
 from credentials import issue_credential, verify_credential
-from db import init_db, upsert_verified_skills_and_record
+from db import ensure_db_ready, upsert_verified_skills_and_record
+from runtime import ON_VERCEL
 from engine import (
     LEVEL_DESCRIPTIONS,
     LEVEL_LABELS,
@@ -47,7 +49,10 @@ STATIC_DIR = BASE_DIR / "static"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_db()
+    # Local/dev: initialise eagerly so problems surface at boot. Serverless (Vercel): never touch the
+    # database at startup; it is initialised lazily on the first /api request (see _ensure_db middleware).
+    if not ON_VERCEL:
+        ensure_db_ready()
     yield
 
 
@@ -70,6 +75,20 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(portal_router)
+
+
+@app.middleware("http")
+async def _ensure_db(request, call_next):
+    p = request.url.path
+    if p.startswith("/api/") and p != "/api/health":
+        try:
+            await run_in_threadpool(ensure_db_ready)
+        except Exception as exc:  # surface a clear 503 instead of an opaque platform 500
+            return JSONResponse(
+                status_code=503,
+                content={"detail": f"Database unavailable: {type(exc).__name__}. Check server logs."},
+            )
+    return await call_next(request)
 
 
 @app.middleware("http")
