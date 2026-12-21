@@ -11,6 +11,7 @@ Run with:
 from __future__ import annotations
 
 import inspect
+import os
 import json
 import sys
 import tempfile
@@ -20,6 +21,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+import runtime as _runtime  # noqa: E402
+
+# Safety: these tests create users/rows. Never run them against a real PostgreSQL by accident
+# (e.g. a DATABASE_URL picked up from .env). Opt in explicitly with SKILLPROOF_ALLOW_PG_TESTS=1.
+if _runtime.use_postgres() and os.environ.get("SKILLPROOF_ALLOW_PG_TESTS") != "1":
+    raise unittest.SkipTest("DATABASE_URL is set; export SKILLPROOF_ALLOW_PG_TESTS=1 (throwaway DB only) to run.")
 
 import db
 import main
@@ -95,6 +103,18 @@ class TestCredentials(unittest.TestCase):
 
 
 class TestAdaptiveAndRoadmap(unittest.TestCase):
+    # Adaptive sessions are persisted in the database, so use an isolated temp SQLite DB
+    # (ignored when DATABASE_URL points the suite at PostgreSQL).
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._orig_db_path = db.DB_PATH
+        db.DB_PATH = Path(self._tmpdir.name) / "test_skillproof.db"
+        db.init_db()
+
+    def tearDown(self) -> None:
+        db.DB_PATH = self._orig_db_path
+        self._tmpdir.cleanup()
+
     def test_adaptive_fast_answer_flagged(self) -> None:
         ds = load_datasets()
         ses = start_adaptive_session("L001", language="en", total_questions=4)

@@ -14,8 +14,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-# Uses environment variable in production; deterministic local demo fallback
-# ensures downloaded credentials stay verifiable across uvicorn --reload cycles.
+from runtime import MIN_SECRET_LENGTH, is_production
+
+# Production REQUIRES SKILLPROOF_SECRET (no fallback). Outside production a deterministic local demo
+# key is used so downloaded credentials stay verifiable across uvicorn --reload cycles.
 _DEMO_FALLBACK_KEY = "skillproof-demo-local-hmac-key-cb26-060"
 _BLIND_OMITTED_FIELDS = [
     "college_name",
@@ -27,10 +29,33 @@ _BLIND_OMITTED_FIELDS = [
 ]
 
 
+class SigningSecretError(RuntimeError):
+    """Raised in production when SKILLPROOF_SECRET is missing or too weak."""
+
+
+def signing_secret_status() -> dict[str, Any]:
+    """Safe-to-expose status (never includes the secret itself)."""
+    env_key = os.environ.get("SKILLPROOF_SECRET", "").strip()
+    if env_key:
+        if is_production() and len(env_key) < MIN_SECRET_LENGTH:
+            return {"configured": False, "mode": "too_short", "ok": False}
+        return {"configured": True, "mode": "env:SKILLPROOF_SECRET", "ok": True}
+    return {"configured": False, "mode": "local_demo_key", "ok": not is_production()}
+
+
 def _get_signing_secret() -> tuple[bytes, str]:
     env_key = os.environ.get("SKILLPROOF_SECRET", "").strip()
     if env_key:
+        if is_production() and len(env_key) < MIN_SECRET_LENGTH:
+            raise SigningSecretError(
+                f"SKILLPROOF_SECRET must be at least {MIN_SECRET_LENGTH} characters in production."
+            )
         return env_key.encode("utf-8"), "env:SKILLPROOF_SECRET"
+    if is_production():
+        raise SigningSecretError(
+            "SKILLPROOF_SECRET is not set. Credential signing is disabled in production without it "
+            "(generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\")."
+        )
     return _DEMO_FALLBACK_KEY.encode("utf-8"), "local_demo_key"
 
 

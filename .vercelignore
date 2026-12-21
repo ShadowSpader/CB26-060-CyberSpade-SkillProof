@@ -1,0 +1,14 @@
+# Keep the serverless bundle small: none of this is needed at runtime.
+# NOTE: do NOT ignore *.md -- answers/scoring_guide.md and skills/levels.md are read by engine.py.
+.git
+.github
+.venv
+tests
+mobile_app
+*.pptx
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+__pycache__

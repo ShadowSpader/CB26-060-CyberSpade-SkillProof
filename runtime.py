@@ -18,6 +18,30 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
+
+def _load_dotenv() -> None:
+    """Minimal stdlib .env loader for LOCAL development (never overrides real environment variables).
+
+    On Vercel there is no .env file; values come from the project's Environment Variables.
+    """
+    path = BASE_DIR / ".env"
+    if os.environ.get("VERCEL") or not path.is_file():
+        return
+    try:
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key, val = key.strip(), val.strip().strip('"').strip("'")
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+_load_dotenv()
+
 # Vercel sets VERCEL=1 in both build and runtime.
 ON_VERCEL = bool(os.environ.get("VERCEL"))
 

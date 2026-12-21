@@ -28,8 +28,10 @@ from db import (
     APPLICATION_STATUSES,
     get_conn,
     get_next_student_learner_id,
+    serialize_writes,
     utc_now,
 )
+from runtime import demo_mode
 from engine import (
     LEVEL_LABELS,
     build_roadmap,
@@ -374,6 +376,7 @@ def register_student(req: StudentRegisterRequest) -> dict[str, Any]:
     uid = f"STU-{secrets.token_hex(4).upper()}"
 
     with get_conn() as conn:
+        serialize_writes(conn, "register")
         dup = conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
         if dup:
             raise HTTPException(status_code=409, detail="An account with this email already exists.")
@@ -420,6 +423,7 @@ def register_employer(req: EmployerRegisterRequest) -> dict[str, Any]:
     uid = f"EMP-{secrets.token_hex(4).upper()}"
 
     with get_conn() as conn:
+        serialize_writes(conn, "register")
         dup = conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
         if dup:
             raise HTTPException(status_code=409, detail="An account with this email already exists.")
@@ -518,10 +522,17 @@ def forgot_password(req: ForgotPasswordRequest) -> dict[str, Any]:
             "demo_only": True,
             "demo_reset_code": None,
         }
+    if not demo_mode():
+        # Production: never reveal the reset code in the HTTP response (it would allow account takeover).
+        return {
+            "message": "If that account exists, a reset code has been generated.",
+            "demo_only": False,
+            "demo_reset_code": None,
+        }
     return {
         "message": "No SMTP mail server is configured in offline mode - demo reset code shown below (valid 20 minutes).",
         "demo_only": True,
-        "demo_reset_code": rst["demo_reset_code"],
+        "demo_reset_code": rst["demo_reset_code"] if demo_mode() else None,
         "expires_at": rst["expires_at"],
     }
 
@@ -669,7 +680,8 @@ def toggle_milestone(req: MilestoneToggleRequest, user: dict[str, Any] = Depends
     with get_conn() as conn:
         if req.completed:
             conn.execute(
-                "INSERT OR REPLACE INTO completed_milestones (user_id, milestone_key, completed_at) VALUES (?, ?, ?)",
+                "INSERT INTO completed_milestones (user_id, milestone_key, completed_at) VALUES (?, ?, ?) "
+                "ON CONFLICT (user_id, milestone_key) DO UPDATE SET completed_at = excluded.completed_at",
                 (user["user_id"], req.milestone_key, utc_now()),
             )
         else:

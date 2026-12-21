@@ -1,5 +1,11 @@
-fastapi
-uvicorn
-pandas
-numpy
-langchain-google-genai
+# Runtime dependencies (Vercel installs this file; Python version is pinned in .python-version).
+# Ranges are the versions this release was tested with, capped at the next major version.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pandas>=2.2,<4
+numpy>=1.26,<3
+# PostgreSQL driver (used when DATABASE_URL is set; SQLite needs nothing extra).
+psycopg[binary]>=3.2,<4
+# Optional live Gemini answers. The app falls back to the offline helper if this is absent,
+# so it can be removed to shrink the serverless bundle.
+langchain-google-genai>=2.0,<5

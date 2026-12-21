@@ -25,3 +25,12 @@ SkillProof is built for **CodeBharat 2026 Phase 2 (Problem Statement 3)** using 
 ## Reporting a Vulnerability
 
 Please report security issues privately through GitHub Security Advisories on this repository (do not open a public issue containing exploit details or secrets). Include reproduction steps, affected endpoint/file, and expected vs. actual behavior.
+
+## Production hardening (Vercel / PostgreSQL release)
+
+* **Signing secret:** with `SKILLPROOF_ENV=production` (automatic on Vercel) `SKILLPROOF_SECRET` (>= 32 chars) is
+  mandatory; the public demo key is only used outside production. Credential endpoints return 503 until it is set.
+* **CORS:** `allow_origins` is no longer hard-coded to `*` in production; set `SKILLPROOF_CORS_ORIGINS` to allow
+  specific origins. Local development still defaults to `*`.
+* **Password-reset code:** the on-screen code is returned only when `SKILLPROOF_DEMO_MODE=1` (default off in production).
+* **Persistence:** adaptive sessions and accounts live in PostgreSQL (`DATABASE_URL`); see `DEPLOYMENT.md`.

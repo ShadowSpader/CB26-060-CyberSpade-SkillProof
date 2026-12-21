@@ -201,8 +201,11 @@ MISSING_RESOURCE_GUIDANCE: dict[str, dict[str, Any]] = {
     },
 }
 
-# In-memory adaptive sessions keyed by session_id.
-_SESSIONS: dict[str, dict[str, Any]] = {}
+# Adaptive sessions are persisted in the database (table assessment_sessions, see db.py) so a quiz
+# survives across serverless instances and restarts. Helpers are imported lazily (db imports engine).
+def _save_session(session: dict[str, Any], *, create: bool = False) -> None:
+    from db import save_assessment_session
+    save_assessment_session(session, create=create)
 
 
 @lru_cache(maxsize=1)
@@ -344,8 +347,8 @@ def get_learner_any(learner_id: str) -> dict[str, Any] | None:
 
 def _get_persisted_verified_skills(learner_id: str) -> dict[str, dict[str, Any]]:
     try:
-        from db import DB_PATH, get_db_verified_skills
-        if not DB_PATH.exists():
+        from db import DB_PATH, get_db_verified_skills, use_postgres
+        if not use_postgres() and not DB_PATH.exists():
             return {}
         return get_db_verified_skills(learner_id)
     except Exception:
@@ -559,7 +562,7 @@ def start_adaptive_session(
     session["current_item_id"] = str(first_item["item_id"])
     session["asked_ids"].append(str(first_item["item_id"]))
     session["asked_skills"].append(str(first_item["skill_id"]))
-    _SESSIONS[session_id] = session
+    _save_session(session, create=True)
 
     return {
         "session_id": session_id,
@@ -692,7 +695,7 @@ def submit_adaptive_answer(
     answer: str,
     seconds_taken: float,
 ) -> dict[str, Any]:
-    session = _SESSIONS.get(session_id)
+    session = get_session(session_id)
     if not session:
         raise ValueError(f"Unknown session_id: {session_id}")
 
@@ -800,6 +803,8 @@ def submit_adaptive_answer(
             session["current_item_id"] = None
     else:
         session["current_item_id"] = None
+
+    _save_session(session)
 
     anti_cheat = evaluate_anti_cheat_summary(session)
     est_level = theta_to_level(new_theta)
@@ -1189,7 +1194,7 @@ def record_open_answer_in_session(
     result = score_open_answer(answer_text=answer_text, prompt_id=prompt_id, language=language)
     ds = load_datasets()
     tax_map = ds["taxonomy_map"]
-    session = _SESSIONS.get(session_id) if session_id else None
+    session = get_session(session_id) if session_id else None
 
     if session and session["learner_id"] == learner_id:
         session["open_result"] = result
@@ -1206,6 +1211,7 @@ def record_open_answer_in_session(
                     "accuracy": None,
                     "evidence_source": "open_answer",
                 }
+        _save_session(session)
 
     anti_cheat = (
         evaluate_anti_cheat_summary(session)
@@ -1237,7 +1243,8 @@ def record_open_answer_in_session(
 def get_session(session_id: str | None) -> dict[str, Any] | None:
     if not session_id:
         return None
-    return _SESSIONS.get(session_id)
+    from db import load_assessment_session
+    return load_assessment_session(session_id)
 
 
 # ---------------------------------------------------------------------------
@@ -1618,6 +1625,12 @@ def discover_learners(
             accepted_langs = ["Kannada"]
             note_banner = "Single 'preferred_language' field in mock kit; matching Kannada speakers with English-ready communication evidence."
 
+    try:
+        from db import latest_sessions_by_learner
+        latest_by_learner = latest_sessions_by_learner()
+    except Exception:
+        latest_by_learner = {}
+
     candidates: list[dict[str, Any]] = []
     for learner in ds["learners_list"]:
         lid = learner["learner_id"]
@@ -1627,11 +1640,7 @@ def discover_learners(
         baseline = compute_baseline_profile(lid)
         proven = baseline["skills"]
         # Merge active session updates if any exist for this learner (pick latest).
-        latest_session = None
-        for ses in reversed(list(_SESSIONS.values())):
-            if ses["learner_id"] == lid:
-                latest_session = ses
-                break
+        latest_session = latest_by_learner.get(lid)
         merged = {k: dict(v) for k, v in proven.items()}
         if latest_session:
             for sk_id, upd in latest_session.get("skill_updates", {}).items():

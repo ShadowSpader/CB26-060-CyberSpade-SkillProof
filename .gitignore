@@ -83,3 +83,6 @@ mobile_app/android/captures/
 .gradle/
 *.apk
 *.aab
+
+# Vercel CLI link/build output
+.vercel/

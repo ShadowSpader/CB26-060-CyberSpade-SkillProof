@@ -20,9 +20,9 @@ from pydantic import BaseModel, Field
 
 from ai_assistant import ask_skillproof_ai, get_ai_status
 from auth import get_optional_user
-from credentials import issue_credential, verify_credential
-from db import ensure_db_ready, upsert_verified_skills_and_record
-from runtime import ON_VERCEL
+from credentials import SigningSecretError, issue_credential, signing_secret_status, verify_credential
+from db import db_backend, ensure_db_ready, upsert_verified_skills_and_record
+from runtime import ON_VERCEL, cors_origins
 from engine import (
     LEVEL_DESCRIPTIONS,
     LEVEL_LABELS,
@@ -65,13 +65,16 @@ app = FastAPI(
 
 # Enable CORS so mobile / LAN clients can call /api/* directly over Wi-Fi/hotspot.
 # Keep allow_credentials=False when allow_origins=["*"] (Bearer tokens work via Authorization header).
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Origins come from SKILLPROOF_CORS_ORIGINS; default "*" locally, same-origin only in production.
+_CORS_ORIGINS = cors_origins()
+if _CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(portal_router)
@@ -139,6 +142,11 @@ class VerifyCredentialRequest(BaseModel):
 # SPA Root & Health
 # ---------------------------------------------------------------------------
 
+@app.exception_handler(SigningSecretError)
+async def _signing_secret_error(_request, exc: SigningSecretError) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
 @app.get("/", include_in_schema=False)
 def serve_index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
@@ -163,6 +171,12 @@ def health() -> dict[str, Any]:
             "resources": len(ds["resources_list"]),
             "recruiter_queries": len(ds["queries_list"]),
             "probe_pairs": len(ds["probe_list"]),
+        },
+        # Additive, non-sensitive deployment diagnostics (no secrets, no connection strings).
+        "runtime": {
+            "database_backend": db_backend(),
+            "signing_secret_ok": signing_secret_status()["ok"],
+            "on_vercel": ON_VERCEL,
         },
     }
 

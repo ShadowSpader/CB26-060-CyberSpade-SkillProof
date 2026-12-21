@@ -1,4 +1,10 @@
-"""Shared SQLite database layer for SkillProof Student & Employer Portals.
+"""Shared database layer for SkillProof Student & Employer Portals (SQLite locally, PostgreSQL in production).
+
+Backend selection: if DATABASE_URL is set the app uses PostgreSQL (Neon / Supabase) through psycopg 3;
+otherwise it uses SQLite (./skillproof.db, or /tmp/skillproof.db on Vercel when no DATABASE_URL is set).
+All application SQL is written once, in a portable dialect with `?` placeholders; the PostgreSQL
+connection wrapper below translates the few SQLite-isms at the boundary.
+
 
 Single source of truth connecting:
 - Users (role: 'student' | 'employer') & hashed auth sessions / password resets
@@ -13,15 +19,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 import sqlite3
 import threading
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from runtime import ON_VERCEL, sqlite_path
+from runtime import ON_VERCEL, database_url, sqlite_path, use_postgres
 
 BASE_DIR = Path(__file__).resolve().parent
 # Local: ./skillproof.db. Vercel: /tmp/skillproof.db (the project dir is read-only there and /tmp is
@@ -59,19 +66,144 @@ def ensure_db_ready() -> None:
     can never crash the whole serverless function at cold start.
     """
     global _READY_FOR
-    target = str(DB_PATH)
+    target = "postgres" if use_postgres() else str(DB_PATH)
     if _READY_FOR == target:
         return
     with _READY_LOCK:
         if _READY_FOR == target:
             return
-        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        if not use_postgres():
+            DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         init_db()
         _READY_FOR = target
 
 
+def db_backend() -> str:
+    return "postgres" if use_postgres() else "sqlite"
+
+
+class Row(tuple):
+    """Result row for PostgreSQL that behaves like sqlite3.Row: row[0], row["col"], keys(), dict(row)."""
+
+    _cols: tuple[str, ...]
+
+    def __new__(cls, values: Any, cols: tuple[str, ...]):
+        obj = super().__new__(cls, values)
+        obj._cols = cols
+        return obj
+
+    def __getitem__(self, key):  # type: ignore[override]
+        if isinstance(key, str):
+            try:
+                return super().__getitem__(self._cols.index(key))
+            except ValueError:
+                raise IndexError(f"No such column: {key}") from None
+        return super().__getitem__(key)
+
+    def keys(self) -> list[str]:
+        return list(self._cols)
+
+
+def _pg_row_factory(cursor):
+    cols = tuple(c.name for c in (cursor.description or ()))
+
+    def make(values):
+        return Row(values, cols)
+
+    return make
+
+
+_INSERT_OR_IGNORE = re.compile(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", re.IGNORECASE)
+_INSERT_OR_REPLACE = re.compile(r"^\s*INSERT\s+OR\s+REPLACE\b", re.IGNORECASE)
+
+
+def _to_pg_sql(sql: str, has_params: bool) -> str:
+    """Translate the portable (SQLite-flavoured) SQL used by the app into PostgreSQL."""
+    if _INSERT_OR_REPLACE.match(sql):
+        raise ValueError("INSERT OR REPLACE is not portable; use INSERT ... ON CONFLICT ... DO UPDATE")
+    ignore = bool(_INSERT_OR_IGNORE.match(sql))
+    if ignore:
+        sql = _INSERT_OR_IGNORE.sub("INSERT INTO", sql, count=1).rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+    if not has_params:
+        return sql
+    out: list[str] = []
+    in_str = False
+    for ch in sql:
+        if ch == "'":
+            in_str = not in_str
+        if ch == "%":
+            out.append("%%")
+        elif ch == "?" and not in_str:
+            out.append("%s")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _pg_ddl(script: str) -> str:
+    # SQLite REAL is 8-byte; PostgreSQL REAL is 4-byte, so map to DOUBLE PRECISION to keep precision.
+    return re.sub(r"\bREAL\b", "DOUBLE PRECISION", script)
+
+
+class _PgConnection:
+    """Thin adapter giving a psycopg connection the sqlite3-style API the app uses."""
+
+    def __init__(self, raw) -> None:
+        self._raw = raw
+
+    def execute(self, sql: str, params: Any = ()):
+        has_params = bool(params)
+        return self._raw.execute(_to_pg_sql(sql, has_params), params if has_params else None)
+
+    def executescript(self, script: str) -> None:
+        self._raw.execute(_pg_ddl(script))
+
+    def commit(self) -> None:
+        self._raw.commit()
+
+    def rollback(self) -> None:
+        self._raw.rollback()
+
+    def close(self) -> None:
+        self._raw.close()
+
+
+def _connect_pg() -> _PgConnection:
+    import psycopg  # imported lazily so SQLite-only setups do not need the driver
+
+    raw = psycopg.connect(
+        database_url(),
+        row_factory=_pg_row_factory,
+        connect_timeout=10,
+        # Required for Neon/Supabase pooled (pgbouncer transaction-mode) endpoints.
+        prepare_threshold=None,
+    )
+    return _PgConnection(raw)
+
+
+def serialize_writes(conn: Any, key: str) -> None:
+    """Serialize a read-then-write critical section across processes (e.g. registration).
+
+    SQLite is already serialized by _DB_LOCK; PostgreSQL needs a transaction-scoped advisory lock.
+    """
+    if use_postgres():
+        digest = int.from_bytes(hashlib.sha256(key.encode("utf-8")).digest()[:8], "big", signed=True)
+        conn.execute("SELECT pg_advisory_xact_lock(?)", (digest,))
+
+
 @contextmanager
-def get_conn() -> Iterator[sqlite3.Connection]:
+def get_conn() -> Iterator[Any]:
+    if use_postgres():
+        conn = _connect_pg()
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
     with _DB_LOCK:
         conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
         conn.row_factory = sqlite3.Row
@@ -87,7 +219,7 @@ def get_conn() -> Iterator[sqlite3.Connection]:
             conn.close()
 
 
-def _create_schema(conn: sqlite3.Connection) -> None:
+def _create_schema(conn: Any) -> None:
     conn.executescript(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -256,6 +388,18 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             FOREIGN KEY (employer_user_id) REFERENCES users(user_id) ON DELETE CASCADE,
             FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE SET NULL
         );
+
+        -- Adaptive-assessment sessions (replaces the old in-process engine._SESSIONS dict so a quiz can
+        -- continue on any serverless instance). state_json holds the full engine session document.
+        CREATE TABLE IF NOT EXISTS assessment_sessions (
+            session_id TEXT PRIMARY KEY,
+            learner_id TEXT NOT NULL,
+            state_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_asess_learner ON assessment_sessions(learner_id, created_at);
         """
     )
 
@@ -268,6 +412,9 @@ def init_db() -> None:
     now = utc_now()
 
     with get_conn() as conn:
+        if use_postgres():
+            # Several cold-starting instances may initialise at once; let exactly one do the work.
+            serialize_writes(conn, "skillproof-init-db")
         _create_schema(conn)
 
         existing_students = conn.execute("SELECT COUNT(*) FROM student_profiles WHERE is_mock_seed = 1").fetchone()[0]
@@ -462,7 +609,7 @@ def init_db() -> None:
             )
 
 
-def get_next_student_learner_id(conn: sqlite3.Connection) -> str:
+def get_next_student_learner_id(conn: Any) -> str:
     row = conn.execute(
         "SELECT COUNT(*) FROM student_profiles WHERE learner_id LIKE 'U%'"
     ).fetchone()
@@ -613,3 +760,67 @@ def upsert_verified_skills_and_record(
             ),
         )
     return rec_id
+
+
+# ---------------------------------------------------------------------------
+# Persistent adaptive-assessment sessions (replaces engine._SESSIONS)
+# ---------------------------------------------------------------------------
+
+SESSION_RETENTION_DAYS = 30
+
+
+def _json_default(o: Any) -> Any:
+    """Make numpy scalars/arrays JSON-serialisable."""
+    if hasattr(o, "item") and callable(o.item):
+        try:
+            return o.item()
+        except Exception:
+            pass
+    if hasattr(o, "tolist"):
+        return o.tolist()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
+def _session_ts() -> str:
+    # Microsecond precision so "latest session" ordering is stable within a second.
+    return datetime.now(timezone.utc).isoformat()
+
+
+def save_assessment_session(session: dict[str, Any], *, create: bool = False) -> None:
+    now = _session_ts()
+    state = json.dumps(session, ensure_ascii=False, default=_json_default)
+    with get_conn() as conn:
+        if create:
+            conn.execute(
+                "INSERT INTO assessment_sessions (session_id, learner_id, state_json, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (session["session_id"], session["learner_id"], state, now, now),
+            )
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=SESSION_RETENTION_DAYS)).isoformat()
+            conn.execute("DELETE FROM assessment_sessions WHERE created_at < ?", (cutoff,))
+        else:
+            conn.execute(
+                "UPDATE assessment_sessions SET state_json = ?, updated_at = ? WHERE session_id = ?",
+                (state, now, session["session_id"]),
+            )
+
+
+def load_assessment_session(session_id: str) -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT state_json FROM assessment_sessions WHERE session_id = ?", (session_id,)
+        ).fetchone()
+    return json.loads(row["state_json"]) if row else None
+
+
+def latest_sessions_by_learner() -> dict[str, dict[str, Any]]:
+    """Most recently created session per learner (used by recruiter discovery)."""
+    out: dict[str, dict[str, Any]] = {}
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT learner_id, state_json FROM assessment_sessions ORDER BY created_at DESC"
+        ).fetchall()
+    for r in rows:
+        if r["learner_id"] not in out:
+            out[r["learner_id"]] = json.loads(r["state_json"])
+    return out
